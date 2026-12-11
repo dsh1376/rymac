@@ -1,0 +1,34 @@
+#!/bin/bash
+# Pre-commit checks that mirror the fast CI jobs. Enable with `make hooks`
+# (git config core.hooksPath .githooks).
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+
+staged=$(git diff --cached --name-only --diff-filter=ACMR)
+failed=0
+
+if grep -qE '\.xcstrings$|^RykenKit/Sources/RykenAnalyzer/.*\.swift$' <<<"$staged"; then
+    echo "-> String Catalogs"
+    python3 scripts/check_localization.py || failed=1
+fi
+
+if grep -qE '^\.github/' <<<"$staged"; then
+    if command -v actionlint >/dev/null 2>&1; then
+        echo "-> actionlint"
+        actionlint || failed=1
+    else
+        echo "-> actionlint not installed; skipped (CI runs it)"
+    fi
+fi
+
+if command -v gitleaks >/dev/null 2>&1; then
+    echo "-> gitleaks (staged changes)"
+    gitleaks git --staged --no-banner --redact --config .gitleaks.toml || failed=1
+else
+    echo "-> gitleaks not installed; skipped (CI runs it)"
+fi
+
+if [ "$failed" -ne 0 ]; then
+    echo "pre-commit checks failed" >&2
+    exit 1
+fi

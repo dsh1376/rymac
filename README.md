@@ -64,20 +64,29 @@ xcodebuild build -project Ryken.xcodeproj -scheme Ryken \
 
 # Build the universal Release app and disk image under build/.
 ./package.sh
+
+# Run the localization check, workflow lint, and package tests.
+make check
 ```
 
-User-facing strings live in String Catalogs (`Localizable.xcstrings`) in `Ryken/`, `RykenQuickLook/`, and each `RykenKit/Sources/*/Resources/` folder. The source language is Simplified Chinese. When you add or change a string, build the app in Xcode, then add the English translation in the catalog.
+User-facing strings live in String Catalogs (`Localizable.xcstrings`) in `Ryken/`, `RykenQuickLook/`, and each `RykenKit/Sources/*/Resources/` folder. The source language is Simplified Chinese. When you add or change a string, build the app in Xcode, add the English translation in the catalog, then run `make localization`.
 
 ## Continuous integration
 
-GitHub Actions run on the `xcode-27` runner image:
+GitHub Actions run these workflows. All actions are pinned to commit SHAs, and Dependabot keeps them current.
 
 | Workflow | Trigger | What it does |
 | --- | --- | --- |
-| [CI](.github/workflows/ci.yml) | Push to `main`, pull requests, manual | Runs the RykenKit tests. Builds the universal app and DMG, verifies the signature, architectures, Quick Look extension, and English resources, and uploads the DMG as a workflow artifact. |
-| [Release](.github/workflows/release.yml) | Tag `v*` | Runs the tests, builds the DMG, checks that the tag matches the app version, and publishes a GitHub release with the DMG and its SHA-256 checksum. |
+| [CI](.github/workflows/ci.yml) | Push to `main`, pull requests, manual | On the `xcode-27` runner: runs the RykenKit tests, builds the universal app and DMG, verifies the signature, architectures, Quick Look extension, and English resources, and uploads the DMG as a workflow artifact. Skips changes that touch only documentation or repository settings. |
+| [Lint](.github/workflows/lint.yml) | Push to `main`, pull requests, manual | Checks the String Catalogs with `scripts/check_localization.py` and the workflows with actionlint. |
+| [Secrets](.github/workflows/secrets.yml) | Push to `main`, pull requests, manual | Scans the full history with gitleaks. |
+| [Release](.github/workflows/release.yml) | Tag `v*` | Runs the checks, builds the DMG, checks that the tag matches the app version, and publishes a GitHub release with the DMG and `SHA256SUMS.txt`. In a public repository it also attests build provenance. |
 
 To publish a release, set `MARKETING_VERSION` in the Xcode project, then push a matching tag, for example `git tag v1.0.0 && git push origin v1.0.0`.
+
+## Contributing and security
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, checks, and the localization workflow. AI agents follow [AGENTS.md](AGENTS.md). Report vulnerabilities privately as described in [SECURITY.md](SECURITY.md).
 
 ## Repository layout
 
@@ -87,5 +96,6 @@ To publish a release, set `MARKETING_VERSION` in the Xcode project, then push a 
 | `RykenQuickLook/` | Finder Quick Look preview extension |
 | `RykenKit/` | Swift package: device session, recording, charts, file formats, PD and UFCS decoding, firmware update |
 | `RykenKit/Sources/rkprobe/` | Command-line probe for the tester |
+| `scripts/` | Repository checks, such as the String Catalog check |
 | `tools/` | App icon generator and the golden-file generator for the analyzer tests |
 | `docs/` | [Architecture notes](docs/ARCHITECTURE.md) and the Chinese user guide |

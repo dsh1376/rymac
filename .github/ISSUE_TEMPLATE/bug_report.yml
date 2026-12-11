@@ -1,0 +1,77 @@
+name: Bug report
+description: Something in RYKEN Native does not work as expected.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Update to the latest release first and check that the problem still happens.
+        Do not attach files with personal data. For security issues, follow SECURITY.md instead.
+  - type: input
+    id: app_version
+    attributes:
+      label: RYKEN Native version
+      description: About RYKEN shows the version.
+      placeholder: "1.0"
+    validations:
+      required: true
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version and Mac model
+      placeholder: "macOS 27.3, MacBook Pro M3"
+    validations:
+      required: true
+  - type: input
+    id: tester
+    attributes:
+      label: Tester model, hardware, and firmware
+      description: The window subtitle shows hardware and firmware. Leave empty if no tester was connected.
+      placeholder: "RK-X3, hardware V1.5, firmware V2.01"
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Connection
+        - Live readings
+        - Recording and chart
+        - PD capture
+        - UFCS capture
+        - Opening or exporting files
+        - Quick Look preview
+        - Menu bar
+        - Firmware update
+        - Language or text
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: what_happened
+    attributes:
+      label: What happened
+      description: Include the exact message if the app showed one.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Connect the tester
+        2. Open PD
+        3. Click Start capture
+        4. See ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: attachments
+    attributes:
+      label: Screenshots or files
+      description: A screenshot, or an exported .rdb, .rpd, or .rud file that shows the problem.

@@ -1,0 +1,11 @@
+* text=auto eol=lf
+
+# Binary test fixtures and assets
+*.png binary
+*.rdb binary
+*.rpd binary
+*.rud binary
+*.bin binary
+
+# Xcode project files merge badly; review them as a whole.
+*.pbxproj -merge

@@ -34,6 +34,10 @@ Ryken.xcodeproj/project.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist
 *.trace
 *.xcresult
 
+# Personal agent overrides (see AGENTS.md)
+AGENTS.local.md
+CLAUDE.local.md
+
 # Editors and tools
 .vscode/
 .idea/

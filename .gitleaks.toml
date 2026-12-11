@@ -1,0 +1,5 @@
+# gitleaks configuration: the default rule set, with no path exemptions.
+# Allow a specific false positive by its text, not by its file.
+
+[extend]
+useDefault = true
