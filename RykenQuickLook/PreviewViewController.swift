@@ -51,7 +51,7 @@ private struct RecordingPreview: View {
             Canvas { ctx, size in
                 guard !data.isEmpty else { return }
                 let plot = CGRect(x: 40, y: 0, width: size.width - 44, height: size.height)
-                let vp = Viewport(startMs: 0, endMs: max(Double(data.endMs), Viewport.minimumSpanMs), follow: false)
+                let vp = Viewport(startMs: 0, endMs: max(Double(data.endMs), Viewport.minimumSpanMs), mode: .manual)
                 let visible = 0..<data.count
                 let colors: [Channel: Color] = [.voltage: .orange, .current: .blue, .power: .red]
                 for lane in LanePlanner.layout(channels: channels, data: data, visible: visible, plot: plot,

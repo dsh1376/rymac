@@ -19,8 +19,49 @@ func makeData(count: Int, stepMs: Int64 = 100, voltage: (Int) -> Float = { _ in 
 }
 
 @Suite struct ViewportTests {
+    @Test func fitKeepsTheWholeRecordingInViewAsItGrows() {
+        var viewport = Viewport()
+        viewport.track(dataEndMs: 1000)
+        #expect(viewport.startMs == 0 && viewport.endMs == 1000)
+        viewport.track(dataEndMs: 12_000)
+        #expect(viewport.startMs == 0 && viewport.endMs == 12_000)
+        viewport.fit(dataEndMs: 12_000)
+        viewport.track(dataEndMs: 45_000)
+        #expect(viewport.startMs == 0)
+        #expect(viewport.endMs == 45_000)
+    }
+
+    @Test func zoomHoldsTheChosenRangeUntilShowingTheWholeRecordingAgain() {
+        var viewport = Viewport()
+        viewport.track(dataEndMs: 60_000)
+        viewport.pan(byPixels: 200, width: 1000, dataEndMs: 60_000)
+        #expect(viewport.mode == .entireRecording)
+        viewport.zoom(by: 2, anchorX: 1000, width: 1000, dataEndMs: 60_000)
+        viewport.track(dataEndMs: 90_000)
+        #expect(viewport.mode == .manual)
+        #expect(viewport.startMs == 30_000 && viewport.endMs == 60_000)
+        viewport.fit(dataEndMs: 90_000)
+        viewport.track(dataEndMs: 120_000)
+        #expect(viewport.mode == .entireRecording)
+        #expect(viewport.startMs == 0 && viewport.endMs == 120_000)
+    }
+
+    @Test func followFromTheWholeRecordingUsesARecentWindow() {
+        var viewport = Viewport()
+        viewport.track(dataEndMs: 60_000)
+        viewport.toggleFollow(dataEndMs: 60_000)
+        #expect(viewport.mode == .latest)
+        #expect(viewport.startMs == 50_000 && viewport.endMs == 60_000)
+        viewport.track(dataEndMs: 80_000)
+        #expect(viewport.startMs == 70_000 && viewport.endMs == 80_000)
+        viewport.toggleFollow(dataEndMs: 80_000)
+        viewport.track(dataEndMs: 90_000)
+        #expect(viewport.mode == .manual)
+        #expect(viewport.startMs == 70_000 && viewport.endMs == 80_000)
+    }
+
     @Test func zoomKeepsAnchorTime() {
-        var v = Viewport(startMs: 0, endMs: 10_000, follow: false)
+        var v = Viewport(startMs: 0, endMs: 10_000, mode: .manual)
         let anchor = v.ms(forX: 250, width: 1000)
         v.zoom(by: 2, anchorX: 250, width: 1000, dataEndMs: 10_000)
         #expect(v.spanMs == 5000)
@@ -28,7 +69,7 @@ func makeData(count: Int, stepMs: Int64 = 100, voltage: (Int) -> Float = { _ in 
     }
 
     @Test func zoomOutIsLimitedToData() {
-        var v = Viewport(startMs: 2000, endMs: 4000, follow: false)
+        var v = Viewport(startMs: 2000, endMs: 4000, mode: .manual)
         v.zoom(by: 0.01, anchorX: 500, width: 1000, dataEndMs: 10_000)
         #expect(v.startMs == 0 && v.endMs == 10_000)
         v.zoom(by: 1e9, anchorX: 500, width: 1000, dataEndMs: 10_000)
@@ -36,22 +77,22 @@ func makeData(count: Int, stepMs: Int64 = 100, voltage: (Int) -> Float = { _ in 
     }
 
     @Test func panClampsAndControlsFollow() {
-        var v = Viewport(startMs: 5000, endMs: 10_000, follow: true)
+        var v = Viewport(startMs: 5000, endMs: 10_000, mode: .latest)
         v.pan(byPixels: -500, width: 1000, dataEndMs: 10_000)
-        #expect(v.startMs == 2500 && !v.follow)
+        #expect(v.startMs == 2500 && v.mode == .manual)
         v.pan(byPixels: -10_000, width: 1000, dataEndMs: 10_000)
         #expect(v.startMs == 0 && v.endMs == 5000)
         v.pan(byPixels: 10_000, width: 1000, dataEndMs: 10_000)
-        #expect(v.endMs == 10_000 && v.follow)
+        #expect(v.endMs == 10_000 && v.mode == .latest)
     }
 
     @Test func trackMovesWindowWithData() {
-        var v = Viewport(startMs: 0, endMs: 10_000, follow: true)
+        var v = Viewport(startMs: 0, endMs: 10_000, mode: .latest)
         v.track(dataEndMs: 8000)
         #expect(v.startMs == 0 && v.endMs == 10_000)
         v.track(dataEndMs: 25_000)
         #expect(v.startMs == 15_000 && v.endMs == 25_000)
-        v.follow = false
+        v.toggleFollow(dataEndMs: 25_000)
         v.track(dataEndMs: 40_000)
         #expect(v.endMs == 25_000)
     }
@@ -130,7 +171,7 @@ func makeData(count: Int, stepMs: Int64 = 100, voltage: (Int) -> Float = { _ in 
 
     @Test func denseDataBecomesMinMaxSegments() {
         let d = makeData(count: 100_000, stepMs: 10) { $0 == 50_000 ? 20 : 5 }
-        let v = Viewport(startMs: 0, endMs: 1_000_000, follow: false)
+        let v = Viewport(startMs: 0, endMs: 1_000_000, mode: .manual)
         let lane = LanePlanner.layout(channels: [.voltage], data: d, visible: 0..<d.count,
                                       plot: CGRect(x: 0, y: 0, width: 800, height: 200), maxBuckets: 800)[0]
         let segs = Polyline.segments(.voltage, data: d, visible: 0..<d.count, viewport: v, lane: lane, maxBuckets: 800)
@@ -141,7 +182,7 @@ func makeData(count: Int, stepMs: Int64 = 100, voltage: (Int) -> Float = { _ in 
 
     @Test func nanSplitsTheLine() {
         let d = makeData(count: 6)
-        let v = Viewport(startMs: 0, endMs: 500, follow: false)
+        let v = Viewport(startMs: 0, endMs: 500, mode: .manual)
         let lane = LanePlanner.layout(channels: [.temperature], data: d, visible: 0..<6,
                                       plot: CGRect(x: 0, y: 0, width: 600, height: 100), maxBuckets: 600)[0]
         let segs = Polyline.segments(.temperature, data: d, visible: 0..<6, viewport: v, lane: lane, maxBuckets: 600)

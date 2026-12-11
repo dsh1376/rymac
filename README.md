@@ -70,7 +70,7 @@ The readout column has two styles, **Standard** and **Meter**. Change the style 
 
 | Task | How |
 | --- | --- |
-| Explore the chart | Drag to pan. Scroll or pinch to zoom. Hover for values. Shift-drag for interval statistics. Double-click to fit the entire trace. |
+| Explore the chart | The default view shows the entire trace and expands as you record. Drag to pan. Scroll or pinch to zoom. Hover for values. Shift-drag for interval statistics. Double-click to return to the entire trace. |
 | Follow a live recording | Use **Follow latest** to keep new data in view. |
 | Switch pages | **⌘1** opens Live, **⌘2** opens PD, and **⌘3** opens UFCS. |
 | Capture protocol messages | Open PD or UFCS and click **Start capture**. Stop to export a nonempty capture. Filter by message, note, or raw data. Select a row to inspect its fields. PD can hide GoodCRC messages. The capabilities panel on the right shows the charger's PDOs or UFCS modes and marks the requested one; hide it with the panel button. |

@@ -128,13 +128,13 @@ struct ChartView: View {
     let source: ChartSource
     /// Changes when the data changes; triggers a redraw.
     let version: Int
-    /// Time of the newest point, for follow mode and clamping.
+    /// Time of the newest point, for tracking and clamping.
     let dataEndMs: Double
     var startDate: Date?
     var isVisible = true
     @Binding var channels: [Channel]
 
-    @State private var viewport = Viewport(startMs: 0, endMs: 10_000, follow: true)
+    @State private var viewportState = Viewport()
     @State private var hoverX: CGFloat?
     @State private var selection: (start: Double, end: Double)?
     @State private var selectionAnchor: Double?
@@ -142,18 +142,28 @@ struct ChartView: View {
 
     static let insets = EdgeInsets(top: 12, leading: 58, bottom: 22, trailing: 12)
 
+    private var viewport: Viewport {
+        get {
+            var viewport = viewportState
+            viewport.track(dataEndMs: dataEndMs)
+            return viewport
+        }
+        nonmutating set { viewportState = newValue }
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 8) {
                 ChannelPicker(selected: $channels)
                 Spacer(minLength: 8)
                 if case .live = source {
-                    ChartTool(title: String(localized: "跟随最新"), symbol: "arrow.right.to.line", on: viewport.follow) {
-                        viewport.follow.toggle()
+                    ChartTool(title: String(localized: "跟随最新"), symbol: "arrow.right.to.line", on: viewport.mode == .latest) {
+                        viewport.toggleFollow(dataEndMs: dataEndMs)
                     }
                 }
-                ChartTool(title: String(localized: "显示全部（双击图表）"), symbol: "arrow.left.and.right", on: false) {
-                    viewport.fit(dataEndMs: dataEndMs); selection = nil
+                ChartTool(title: String(localized: "显示全部（双击图表）"), symbol: "arrow.left.and.right",
+                          on: viewport.mode == .entireRecording) {
+                    showEntireRecording()
                 }
             }
             GeometryReader { geo in
@@ -162,10 +172,8 @@ struct ChartView: View {
                         if isVisible { draw(ctx, size: size) }
                     }
                     ChartInteraction(onScroll: scrolled, onMagnify: magnified, onPan: panned, onSelect: selected,
-                                     onHover: { hoverX = $0?.x }, onDoubleClick: {
-                                         viewport.fit(dataEndMs: dataEndMs)
-                                         selection = nil
-                                     }, onClick: { selection = nil })
+                                     onHover: { hoverX = $0?.x }, onDoubleClick: showEntireRecording,
+                                     onClick: { selection = nil })
                 }
                 .onAppear { size = geo.size }
                 .onChange(of: geo.size) { _, s in size = s }
@@ -177,19 +185,16 @@ struct ChartView: View {
                 SelectionStatsView(stats: stats, channels: channels)
             }
         }
-        .onChange(of: version, initial: true) { _, _ in
-            // A finished recording opens showing all of it.
-            if case .document = source, viewport.follow { viewport.fit(dataEndMs: dataEndMs); viewport.follow = false }
-            viewport.track(dataEndMs: dataEndMs)
-        }
-        .onChange(of: viewport.follow) { _, follow in
-            if follow { viewport.jumpToEnd(dataEndMs: dataEndMs) }
-        }
     }
 
     private var plotWidth: Double { max(Double(size.width - Self.insets.leading - Self.insets.trailing), 1) }
 
     // MARK: Input
+
+    private func showEntireRecording() {
+        viewport.fit(dataEndMs: dataEndMs)
+        selection = nil
+    }
 
     private func plotX(_ p: CGPoint) -> Double { Double(p.x - Self.insets.leading) }
 
