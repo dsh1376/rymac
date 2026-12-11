@@ -5,7 +5,7 @@ import RykenProtocol
 @testable import RykenDevice
 
 final class FakeTransport: TesterTransport, @unchecked Sendable {
-    let info = TesterInfo(usbSerial: "FAKE0001", product: "RK-X3", registryID: 1)
+    let info = TesterInfo(usbSerial: "FAKE0001", product: "RK-X3", registryID: 1, usbLocationID: nil)
     let reports: AsyncStream<HIDReport>
     private let input: AsyncStream<HIDReport>.Continuation
     private let state = OSAllocatedUnfairLock(initialState: (sent: [[UInt8]](), closed: false, failWrites: false))

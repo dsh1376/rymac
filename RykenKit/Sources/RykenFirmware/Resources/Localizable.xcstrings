@@ -31,6 +31,46 @@
         }
       }
     },
+    "固件更新已取消。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The firmware update was cancelled."
+          }
+        }
+      }
+    },
+    "升级盘未就绪，缺少 Ready.TXT。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The update disk is missing Ready.TXT."
+          }
+        }
+      }
+    },
+    "无法确认升级盘仍属于所选测试仪。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not confirm that the update disk belongs to the selected tester."
+          }
+        }
+      }
+    },
+    "检测到多个升级盘，请只连接要更新的测试仪。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More than one update disk was found. Connect only the tester you want to update."
+          }
+        }
+      }
+    },
     "文件大小不匹配: 期望 %lld，实际 %lld": {
       "localizations": {
         "en": {

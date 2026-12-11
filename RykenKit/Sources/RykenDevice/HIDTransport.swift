@@ -13,6 +13,7 @@ public struct TesterInfo: Sendable, Hashable, Identifiable {
     public let usbSerial: String
     public let product: String
     public let registryID: UInt64
+    public let usbLocationID: UInt32?
 }
 
 public enum TransportError: Error, Equatable, CustomStringConvertible {
@@ -39,8 +40,27 @@ func testerInfo(of device: IOHIDDevice) -> TesterInfo {
     let serial = IOHIDDeviceGetProperty(device, kIOHIDSerialNumberKey as CFString) as? String ?? ""
     let product = IOHIDDeviceGetProperty(device, kIOHIDProductKey as CFString) as? String ?? ""
     var entryID: UInt64 = 0
-    IORegistryEntryGetRegistryEntryID(IOHIDDeviceGetService(device), &entryID)
-    return TesterInfo(usbSerial: serial, product: product, registryID: entryID)
+    let service = IOHIDDeviceGetService(device)
+    IORegistryEntryGetRegistryEntryID(service, &entryID)
+    return TesterInfo(usbSerial: serial, product: product, registryID: entryID, usbLocationID: usbLocationID(of: service))
+}
+
+/// USB port identity shared by the HID and USB-storage modes of a tester.
+package func usbLocationID(of service: io_registry_entry_t) -> UInt32? {
+    guard service != 0 else { return nil }
+    var entry = service
+    IOObjectRetain(entry)
+    defer { IOObjectRelease(entry) }
+    while IOObjectConformsTo(entry, "IOUSBHostDevice") == 0 {
+        var parent: io_registry_entry_t = 0
+        guard IORegistryEntryGetParentEntry(entry, kIOServicePlane, &parent) == KERN_SUCCESS else { return nil }
+        IOObjectRelease(entry)
+        entry = parent
+    }
+    let location = IORegistryEntryCreateCFProperty(entry, "locationID" as CFString, kCFAllocatorDefault, 0)?
+        .takeRetainedValue() as? NSNumber
+    guard let value = location?.uint32Value, value != 0 else { return nil }
+    return value
 }
 
 /// Lists the testers that are plugged in now.

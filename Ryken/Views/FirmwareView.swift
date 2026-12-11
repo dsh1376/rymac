@@ -64,6 +64,7 @@ struct FirmwareView: View {
                 }
             }
             .formStyle(.grouped)
+            .disabled(running)
             .scrollDisabled(true)
             .fixedSize(horizontal: false, vertical: true)
 
@@ -92,28 +93,42 @@ struct FirmwareView: View {
             firmware = try? Data(contentsOf: url)
             if firmware?.isEmpty ?? true { failure = String(localized: "无法读取固件文件"); firmware = nil } else { failure = nil }
         }
+        // A tester that went offline, for example into USB-disk mode, can no
+        // longer be switched: continue with the mounted disk instead.
+        .onChange(of: manager.devices.filter(\.isOnline).map(\.id)) { _, online in
+            if let target, !online.contains(target) { self.target = nil }
+        }
         .task {
             target = manager.devices.first(where: \.isOnline)?.id
             while !Task.isCancelled {
-                volumePresent = updater.iapVolume() != nil
+                volumePresent = !updater.upgradeVolumes().isEmpty
                 try? await Task.sleep(for: .seconds(1))
             }
         }
     }
 
     private func run() async {
-        guard let firmware else { return }
+        guard let firmware, acceptedRisk, !running else { return }
         running = true
         failure = nil
         defer { running = false }
-        if let target, let model = manager.device(target) {
+        let upgradeTarget: FirmwareUpdater.Target
+        if let target {
+            guard let model = manager.device(target), model.isOnline, let location = model.info.usbLocationID else {
+                failure = FirmwareUpdater.Failure.targetChanged.description
+                return
+            }
+            let existing = Set(updater.upgradeVolumes().map(\.mediaID))
+            upgradeTarget = .newUSBVolume(locationID: location, excluding: existing)
             do { try await model.enterUpgradeMode() } catch {
                 failure = String(localized: "无法让设备进入升级模式: \(error.localizedDescription)")
                 return
             }
+        } else {
+            upgradeTarget = .alreadyMounted
         }
         do {
-            try await updater.install(firmware) { s in Task { @MainActor in step = s } }
+            try await updater.install(firmware, target: upgradeTarget) { s in Task { @MainActor in step = s } }
             step = .done
         } catch {
             failure = error.description
@@ -124,7 +139,6 @@ struct FirmwareView: View {
         switch s {
         case .findingVolume: String(localized: "等待 RKX3IAP 盘出现…")
         case .waitingForReady: String(localized: "等待设备就绪（Ready.TXT）…")
-        case .cleaning: String(localized: "清理旧固件…")
         case .writing: String(localized: "写入 RKX3.bin…")
         case .waitingForRestart: String(localized: "等待设备刷写并重启…")
         case .done: String(localized: "完成：设备已重启。")
