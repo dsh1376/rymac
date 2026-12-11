@@ -2,26 +2,54 @@ import AppKit
 import SwiftUI
 import RykenData
 
-/// Menu bar title: live V and A of the first online tester, or an icon.
+/// Stacked live readings of the first online tester, or an icon.
 struct MenuBarLabel: View {
     let manager: DeviceManager
-    /// Refreshed at `SlowReading.interval`: the menu bar is read, not watched.
-    @State private var text: String?
+    @State private var rows: [String]?
 
     var body: some View {
         Group {
-            if let text {
-                Text(text).monospacedDigit()
+            if let rows {
+                Image(nsImage: Self.readoutImage(rows))
             } else {
                 Image(systemName: "bolt.horizontal.circle")
             }
         }
         .task {
             while !Task.isCancelled {
-                text = manager.primary?.snapshot.latest.map { String(format: "%.2fV %.2fA", $0.voltage, $0.current) }
+                rows = manager.primary?.snapshot.latest.map {
+                    [Self.formatted($0.voltage, unit: "V"),
+                     Self.formatted($0.current, unit: "A"),
+                     Self.formatted($0.power, unit: "W")]
+                }
                 try? await Task.sleep(for: SlowReading.interval)
             }
         }
+    }
+
+    private static func formatted(_ value: Float, unit: String) -> String {
+        let decimal = String(format: "%.2F", value)
+        return (decimal.count <= 8 ? decimal : String(format: "%.2G", value)) + unit
+    }
+
+    private static func readoutImage(_ rows: [String]) -> NSImage {
+        // MenuBarExtra can display the entire stack as a single template image.
+        let image = NSImage(size: NSSize(width: 51, height: 22), flipped: true) { rect in
+            let font = NSFont.monospacedSystemFont(ofSize: 8.5, weight: .semibold)
+            let attributes: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: NSColor.black]
+            for (index, row) in rows.enumerated() {
+                let text = NSAttributedString(string: row, attributes: attributes)
+                let origin = NSPoint(
+                    x: rect.maxX - 2 - text.size().width,
+                    y: rect.minY - 1 + CGFloat(index) * 7
+                )
+                text.draw(at: origin)
+            }
+            return true
+        }
+        image.isTemplate = true
+        image.accessibilityDescription = rows.joined(separator: ", ")
+        return image
     }
 }
 
