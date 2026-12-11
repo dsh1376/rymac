@@ -616,7 +616,7 @@ private struct ProtocolPanel: View {
             .padding(.horizontal, 16).padding(.vertical, 10)
             Divider()
             if let rows = model.protocolRows, rows.kind == kind {
-                ProtocolTable(kind: kind, rows: rows.rows, follow: capturingThis)
+                ProtocolTable(kind: kind, rows: rows.rows, summary: rows.summary, follow: capturingThis)
             } else {
                 ContentUnavailableView {
                     Label("没有\(name)报文", systemImage: "list.bullet.rectangle")

@@ -121,6 +121,16 @@
         }
       }
     },
+    "%@ · 工作 %@ · 最大 %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · operating %2$@ · max %3$@"
+          }
+        }
+      }
+    },
     "%@ · 硬件 %@ · 固件 %@": {
       "localizations": {
         "en": {
@@ -385,6 +395,16 @@
         }
       }
     },
+    "EPR 档位": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EPR levels"
+          }
+        }
+      }
+    },
     "ID": {
       "localizations": {
         "en": {
@@ -433,6 +453,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "PDO copy"
+          }
+        }
+      }
+    },
+    "QC、SCP、AFC 等走 D+/D− 的快充协议由测试仪屏幕检测，不经 USB 上报，这里只显示 PD 报文里的信息。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The tester detects D+/D− fast-charging protocols such as QC, SCP, and AFC on its own screen and does not report them over USB. This panel shows only what the PD messages contain."
           }
         }
       }
@@ -621,6 +651,16 @@
           "stringUnit": {
             "state": "new",
             "value": "位置 %1$lld · GiveBack %2$@ · 能力不匹配 %3$@ · USB 通信 %4$@ · 无 USB 挂起 %5$@ · Unchunked %6$@ · EPR %7$@"
+          }
+        }
+      }
+    },
+    "供电档位 (PDO)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Power levels (PDO)"
           }
         }
       }
@@ -1035,6 +1075,16 @@
         }
       }
     },
+    "工作 %@ · 最大 %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Operating %1$@ · max %2$@"
+          }
+        }
+      }
+    },
     "已处于 U 盘模式": {
       "localizations": {
         "en": {
@@ -1055,12 +1105,42 @@
         }
       }
     },
+    "已接受": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accepted"
+          }
+        }
+      }
+    },
     "已检测到": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Detected"
+          }
+        }
+      }
+    },
+    "已生效": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Active"
+          }
+        }
+      }
+    },
+    "已请求": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Requested"
           }
         }
       }
@@ -1131,6 +1211,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pin"
+          }
+        }
+      }
+    },
+    "当前请求": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Current request"
           }
         }
       }
@@ -1261,6 +1351,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Summary"
+          }
+        }
+      }
+    },
+    "支持协议": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supported protocols"
+          }
+        }
+      }
+    },
+    "收到 Source_Capabilities 后在这里显示充电器的档位": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The charger's power levels appear here after a Source_Capabilities message."
+          }
+        }
+      }
+    },
+    "收到输出能力报文后在这里显示充电器的模式": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The charger's output modes appear here after an Output Capabilities message."
           }
         }
       }
@@ -1415,12 +1535,32 @@
         }
       }
     },
+    "显示能力面板": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show Capabilities Panel"
+          }
+        }
+      }
+    },
     "最大": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Max"
+          }
+        }
+      }
+    },
+    "最大 %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Max %@"
           }
         }
       }
@@ -1491,6 +1631,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Standard"
+          }
+        }
+      }
+    },
+    "模式": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mode"
+          }
+        }
+      }
+    },
+    "模式 %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mode %lld"
           }
         }
       }
@@ -1721,6 +1881,16 @@
         }
       }
     },
+    "等待中": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting"
+          }
+        }
+      }
+    },
     "等待设备刷写并重启…": {
       "localizations": {
         "en": {
@@ -1813,6 +1983,16 @@
         }
       }
     },
+    "能力面板": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Capabilities Panel"
+          }
+        }
+      }
+    },
     "能量": {
       "localizations": {
         "en": {
@@ -1829,6 +2009,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Auto stop"
+          }
+        }
+      }
+    },
+    "被拒绝": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rejected"
           }
         }
       }
@@ -1903,6 +2093,16 @@
         }
       }
     },
+    "设备报告能力不匹配：现有档位满足不了它的需求": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The device reports a capability mismatch: no offered level meets its needs."
+          }
+        }
+      }
+    },
     "设备操作": {
       "localizations": {
         "en": {
@@ -1919,6 +2119,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Connection to the tester was lost"
+          }
+        }
+      }
+    },
+    "设备需求 (Sink PDO)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Device needs (Sink PDO)"
           }
         }
       }
@@ -1949,6 +2159,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Follow latest"
+          }
+        }
+      }
+    },
+    "输出模式": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Output modes"
           }
         }
       }
@@ -2145,6 +2365,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hide %@"
+          }
+        }
+      }
+    },
+    "隐藏能力面板": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hide Capabilities Panel"
           }
         }
       }

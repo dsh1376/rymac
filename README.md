@@ -24,7 +24,7 @@
 
 - **Live readings**: voltage, current, and power, plus D+, D−, CC1, CC2, temperature, and reported phone battery
 - **Recording and charts**: 1 to 100 samples per second, pan and zoom, interval statistics, and auto-stop on low current or power
-- **Protocol capture**: decode USB Power Delivery (PD) and UFCS messages, filter them, and inspect every field
+- **Protocol capture**: decode USB Power Delivery (PD) and UFCS messages, filter them, and inspect every field. A side panel lists the charger's power levels (PDOs), the protocols they show (PD 3.0, PPS, AVS, EPR), and the current request
 - **Files**: open and save `.rdb`, `.rpd`, and `.rud` files that work with the original Windows program, import raw `.bin` recordings, and export CSV
 - **Mac-native**: a menu bar readout, a window for each connected tester, and Quick Look previews in Finder
 - **Two readout styles**: Standard, or Meter, which imitates the tester's colored screen
@@ -73,7 +73,7 @@ The readout column has two styles, **Standard** and **Meter**. Change the style 
 | Explore the chart | Drag to pan. Scroll or pinch to zoom. Hover for values. Shift-drag for interval statistics. Double-click to fit the entire trace. |
 | Follow a live recording | Use **Follow latest** to keep new data in view. |
 | Switch pages | **⌘1** opens Live, **⌘2** opens PD, and **⌘3** opens UFCS. |
-| Capture protocol messages | Open PD or UFCS and click **Start capture**. Stop to export a nonempty capture. Filter by message, note, or raw data. Select a row to inspect its fields. PD can hide GoodCRC messages. |
+| Capture protocol messages | Open PD or UFCS and click **Start capture**. Stop to export a nonempty capture. Filter by message, note, or raw data. Select a row to inspect its fields. PD can hide GoodCRC messages. The capabilities panel on the right shows the charger's PDOs or UFCS modes and marks the requested one; hide it with the panel button. |
 | Open a saved file | Press **⌘O** and select `.rdb`, `.rpd`, `.rud`, or a raw tester recording `.bin`. Open exported CSV files in a spreadsheet or analysis tool. |
 | Preview in Finder | Select an `.rdb`, `.rpd`, or `.rud` and press **Space**. macOS must have registered the bundled Quick Look extension. |
 | Keep readings in the menu bar | Enable **Show live readings in the menu bar** in Settings. Close the main window to keep the session running. Use **⌘Q** to quit the app and release the tester. |

@@ -11,7 +11,7 @@ struct ProtocolLogView: View {
     var body: some View {
         Group {
             if let builder {
-                ProtocolTable(kind: log.kind, rows: builder.rows, follow: live)
+                ProtocolTable(kind: log.kind, rows: builder.rows, summary: builder.summary, follow: live)
             } else {
                 ProgressView()
             }
@@ -24,11 +24,13 @@ struct ProtocolLogView: View {
 struct ProtocolTable: View {
     let kind: ProtocolKind
     let rows: [ProtocolRow]
+    let summary: ProtocolSummary
     /// Scroll to new rows as they arrive.
     var follow: Bool
     @State private var selection: ProtocolRow.ID?
     @State private var filter = ""
     @State private var hideGoodCRC = false
+    @AppStorage("protocolSummaryVisible") private var showSummary = true
 
     private var shown: [ProtocolRow] {
         rows.filter { row in
@@ -43,39 +45,48 @@ struct ProtocolTable: View {
         let selectedRow = shown.first { $0.id == selection }
         let shownCount = shown.count == rows.count ? String(localized: "\(rows.count) 条") : String(localized: "\(shown.count) / \(rows.count) 条")
         VStack(spacing: 0) {
-            VStack(spacing: 0) {
-                HStack(spacing: 12) {
-                    HStack(spacing: 5) {
-                        Image(systemName: "line.3.horizontal.decrease").foregroundStyle(.secondary)
-                        TextField("筛选消息、备注或数据", text: $filter).textFieldStyle(.plain)
-                    }
-                    .padding(.horizontal, 8).frame(width: 260, height: Theme.controlHeight)
-                    .background(.fill.quaternary, in: RoundedRectangle(cornerRadius: Theme.Radius.panel))
-                    if kind == .pd { Toggle("隐藏 GoodCRC", isOn: $hideGoodCRC).toggleStyle(.checkbox) }
-                    Spacer()
-                    Text(shownCount).foregroundStyle(.secondary).monospacedDigit()
+            HStack(spacing: 12) {
+                HStack(spacing: 5) {
+                    Image(systemName: "line.3.horizontal.decrease").foregroundStyle(.secondary)
+                    TextField("筛选消息、备注或数据", text: $filter).textFieldStyle(.plain)
                 }
-                .font(.callout)
-                .padding(.horizontal, 16).padding(.vertical, 8)
-                ScrollViewReader { proxy in
-                    table(shown)
-                        .overlay {
-                            if rows.isEmpty {
-                                Text(follow ? String(localized: "正在等待报文…") : String(localized: "这次抓包没有报文"))
-                                    .font(.callout).foregroundStyle(.secondary)
-                            }
-                        }
-                        .onChange(of: rows.count) { _, _ in
-                            // .bottom centers the row horizontally and scrolls the cells away from the header.
-                            if follow, selectedRow == nil, let last = shown.last { proxy.scrollTo(last.id, anchor: .bottomLeading) }
-                        }
-                }
+                .padding(.horizontal, 8).frame(width: 260, height: Theme.controlHeight)
+                .background(.fill.quaternary, in: RoundedRectangle(cornerRadius: Theme.Radius.panel))
+                if kind == .pd { Toggle("隐藏 GoodCRC", isOn: $hideGoodCRC).toggleStyle(.checkbox) }
+                Spacer()
+                Text(shownCount).foregroundStyle(.secondary).monospacedDigit()
+                Toggle(isOn: $showSummary) { Label("能力面板", systemImage: "sidebar.right").labelStyle(.iconOnly) }
+                    .toggleStyle(.button).buttonStyle(.borderless)
+                    .help(showSummary ? String(localized: "隐藏能力面板") : String(localized: "显示能力面板"))
             }
-            .frame(minHeight: 200, maxHeight: .infinity)
-            // Only when a message is selected, so an idle table keeps the height.
-            if let selectedRow {
-                Divider()
-                inspector(selectedRow).frame(height: 200)
+            .font(.callout)
+            .padding(.horizontal, 16).padding(.vertical, 8)
+            HStack(spacing: 0) {
+                VStack(spacing: 0) {
+                    ScrollViewReader { proxy in
+                        table(shown)
+                            .overlay {
+                                if rows.isEmpty {
+                                    Text(follow ? String(localized: "正在等待报文…") : String(localized: "这次抓包没有报文"))
+                                        .font(.callout).foregroundStyle(.secondary)
+                                }
+                            }
+                            .onChange(of: rows.count) { _, _ in
+                                // .bottom centers the row horizontally and scrolls the cells away from the header.
+                                if follow, selectedRow == nil, let last = shown.last { proxy.scrollTo(last.id, anchor: .bottomLeading) }
+                            }
+                    }
+                    .frame(minHeight: 200, maxHeight: .infinity)
+                    // Only when a message is selected, so an idle table keeps the height.
+                    if let selectedRow {
+                        Divider()
+                        inspector(selectedRow).frame(height: 200)
+                    }
+                }
+                if showSummary {
+                    Divider()
+                    ProtocolSummaryPanel(summary: summary).frame(width: 272)
+                }
             }
         }
     }

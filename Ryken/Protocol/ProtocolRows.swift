@@ -48,10 +48,15 @@ struct ProtocolRow: Identifiable {
 struct ProtocolRowBuilder {
     let kind: ProtocolKind
     private(set) var rows: [ProtocolRow] = []
+    /// Capabilities and contract, from every message (not only the filtered rows).
+    private(set) var summary: ProtocolSummary
     private var lastSourceCapabilities: [PD.PowerDataObject] = []
     private var nextID = 0
 
-    init(kind: ProtocolKind) { self.kind = kind }
+    init(kind: ProtocolKind) {
+        self.kind = kind
+        summary = kind == .pd ? .pd(PD.Summary()) : .ufcs(UFCS.Summary())
+    }
 
     init(log: ProtocolLog) {
         self.init(kind: log.kind)
@@ -66,13 +71,20 @@ struct ProtocolRowBuilder {
                 pd = PD.decode(m.bytes)
                 if let pd, pd.name == "Source_Capabilities" { lastSourceCapabilities = pd.capabilities ?? [] }
                 note = PD.note(for: pd, lastSourceCapabilities: lastSourceCapabilities)
+                if let pd, case .pd(var s) = summary { s.apply(pd); summary = .pd(s) }
             case .ufcs:
                 ufcs = UFCS.decode(m.bytes)
                 note = UFCS.localizedSummary(for: ufcs)
+                if let ufcs, case .ufcs(var s) = summary { s.apply(ufcs); summary = .ufcs(s) }
             }
             rows.append(ProtocolRow(id: nextID, time: m.time, voltage: m.voltage, current: m.current, raw: m.bytes,
                                     pd: pd, ufcs: ufcs, note: note))
             nextID += 1
         }
     }
+}
+
+enum ProtocolSummary: Equatable {
+    case pd(PD.Summary)
+    case ufcs(UFCS.Summary)
 }
