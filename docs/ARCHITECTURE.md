@@ -61,6 +61,7 @@ RykenQuickLook.appex          .rdb/.rpd/.rud 空格预览（沙盒）
 - 每台设备一个 `DeviceSession`（actor）：打开、取 `flock` 锁（`ryken_device_lock_<USB 序列号>.lock`，与原程序同名）、握手、ready、每秒心跳、采样开关、协议监听、关闭时发 `AA 05 01`。
 - 输入报告在专用线程的 run loop 上回调，解析后推入会话的采样流，不经过主线程。
 - `DeviceManager`（App 内）按 `TesterMonitor` 的插拔快照维护多台设备；每台的 `CaptureEngine` 在后台消费事件，UI 每 40 ms 取一次快照，图表在锁内只读可见区的 LOD 桶。
+- 上位机在连接时启动设备采样，并从第一帧维护独立的实时曲线和电压、电流、功率的平均值。录制只截取开始到停止之间的帧，使用用户选择的采样间隔。
 
 ### 3.3 RykenData
 

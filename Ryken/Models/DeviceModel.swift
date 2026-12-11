@@ -1,7 +1,6 @@
 import Foundation
 import Observation
 import RykenCapture
-import RykenChart
 import RykenData
 import RykenDevice
 import RykenProtocol
@@ -50,36 +49,19 @@ final class DeviceModel: Identifiable {
         }
     }
 
-    /// Live chart inputs change only when a recorded point reaches the plot.
-    struct ChartUpdate: Equatable {
-        let pointCount: Int
-        let endMs: Int64
-        let wallClockStart: Date?
-
-        init(_ status: CaptureEngine.RecordingStatus) {
-            pointCount = status.pointCount
-            endMs = status.lastPointMs
-            wallClockStart = status.wallClockStart
-        }
-    }
-
     nonisolated let id: String
     private(set) var info: TesterInfo
     private(set) var phase: Phase = .idle
     private(set) var snapshot = CaptureEngine.Snapshot()
     private(set) var presentation = Presentation()
-    private(set) var chartUpdate: ChartUpdate?
-    /// The last finished recording, kept for export and review.
-    private(set) var lastRecording: Recording? {
-        didSet { lastChartData = lastRecording.map { ChartData(recording: $0, pyramids: ChartData.pyramids(for: $0)) } }
-    }
-    /// `lastRecording` with its pyramids, for the chart.
-    private(set) var lastChartData: ChartData?
+    /// Live chart inputs change only when a plotted point reaches the chart.
+    private(set) var chartUpdate: CaptureEngine.LiveTraceStatus?
+    /// The last finished recording, kept for export.
+    private(set) var lastRecording: Recording?
     /// Rows of the protocol capture in progress or the last one.
     private(set) var protocolRows: ProtocolRowBuilder?
     /// The last finished protocol capture, kept for export.
     private(set) var lastProtocolLog: (log: ProtocolLog, framesRead: Int64, elapsedMs: Int64)?
-    @ObservationIgnored private var protocolProcessed = 0
     @ObservationIgnored private var protocolStartedNs: UInt64 = 0
     private(set) var commandError: String?
 
@@ -134,6 +116,13 @@ final class DeviceModel: Identifiable {
             self.session = nil
             poller?.cancel()
             phase = .failed(error.description)
+            return
+        }
+        do {
+            try await session.setSampling(enabled: true)
+        } catch {
+            // Firmware can stream after the handshake even without an acknowledgement.
+            if self.session === session, isOnline { commandError = error.description }
         }
     }
 
@@ -141,7 +130,7 @@ final class DeviceModel: Identifiable {
     func disconnect() async {
         await retiringSession?.value
         guard let session else { return }
-        if isRecording { await stopRecording() }
+        if isRecording { stopRecording() }
         if isCapturingProtocol { await stopProtocol() }
         await session.close()
         guard self.session === session else { return }
@@ -151,16 +140,9 @@ final class DeviceModel: Identifiable {
         onStateChange?()
     }
 
-    func startRecording(rate: SamplingRate, autoStop: AutoStop?, wallClock: Bool) async {
-        guard let session, isOnline, !isRecording else { return }
-        commandError = nil
+    func startRecording(rate: SamplingRate, autoStop: AutoStop?, wallClock: Bool) {
+        guard isOnline, !isRecording else { return }
         engine.startRecording(intervalMs: rate.rawValue, autoStop: autoStop, timeStyle: wallClock ? .wallClock : .elapsed)
-        do {
-            try await session.setSampling(enabled: true, intervalMs: UInt16(rate.rawValue))
-        } catch {
-            // Frames flow without the command too; record anyway and say so.
-            commandError = error.description
-        }
         refresh()
     }
 
@@ -172,7 +154,6 @@ final class DeviceModel: Identifiable {
         if isCapturingProtocol { await stopProtocol() }
         commandError = nil
         protocolRows = ProtocolRowBuilder(kind: kind)
-        protocolProcessed = 0
         protocolStartedNs = uptimeNanoseconds()
         engine.startProtocolCapture(kind: kind, startNs: protocolStartedNs)
         do {
@@ -212,23 +193,20 @@ final class DeviceModel: Identifiable {
     /// Adds messages that arrived since the last call to `protocolRows`.
     private func pullProtocolRows() {
         guard var builder = protocolRows else { return }
-        let processed = protocolProcessed
-        let fresh: (all: Bool, messages: [ProtocolMessage])? = engine.withProtocolLog { log in
-            // The capture drops its oldest messages beyond its limit: start over.
-            if log.messages.count < processed { return (true, log.messages) }
-            return (false, Array(log.messages[processed...]))
+        let fresh: (firstID: Int, rebuild: Bool, messages: [ProtocolMessage])? = engine.withProtocolLog { log, firstID in
+            let rebuild = (builder.rows.first?.id ?? builder.nextID) != firstID
+            let offset = rebuild ? 0 : builder.nextID - firstID
+            return (firstID, rebuild, Array(log.messages.dropFirst(offset)))
         }
-        guard let fresh, fresh.all || !fresh.messages.isEmpty else { return }
-        if fresh.all { builder = ProtocolRowBuilder(kind: builder.kind); protocolProcessed = 0 }
+        guard let fresh, fresh.rebuild || !fresh.messages.isEmpty else { return }
+        if fresh.rebuild { builder = ProtocolRowBuilder(kind: builder.kind, firstID: fresh.firstID) }
         builder.append(fresh.messages)
-        protocolProcessed += fresh.messages.count
         protocolRows = builder
     }
 
-    func stopRecording() async {
-        guard isRecording else { return }
-        if let rec = engine.stopRecording() { lastRecording = rec }
-        try? await session?.setSampling(enabled: false)
+    func stopRecording() {
+        guard let rec = engine.stopRecording() else { return }
+        lastRecording = rec
         refresh()
     }
 
@@ -236,7 +214,7 @@ final class DeviceModel: Identifiable {
     /// `RKX3IAP` USB disk. The session then ends.
     func enterUpgradeMode() async throws {
         guard let session else { throw SessionError.notConnected }
-        if isRecording { await stopRecording() }
+        if isRecording { stopRecording() }
         if isCapturingProtocol { await stopProtocol() }
         try await session.enterUpgradeMode()
         await session.close()
@@ -282,19 +260,21 @@ final class DeviceModel: Identifiable {
         self.snapshot = snapshot
         let presentation = Presentation(snapshot)
         if self.presentation != presentation { self.presentation = presentation }
-        let chartUpdate = snapshot.recording.map(ChartUpdate.init)
-        if self.chartUpdate != chartUpdate { self.chartUpdate = chartUpdate }
+        if chartUpdate != snapshot.liveTrace { chartUpdate = snapshot.liveTrace }
     }
 
     private func refresh() {
-        let s = engine.snapshot()
+        var s = engine.snapshot()
         let wasActive = (isOnline, isRecording || isCapturingProtocol)
         defer { if wasActive != (isOnline, isRecording || isCapturingProtocol) { onStateChange?() } }
+        if s.recording?.autoStopped == true, let rec = engine.stopRecording() {
+            lastRecording = rec
+            s = engine.snapshot()
+        }
         if s != snapshot {
-            if s.protocolCapture?.messageCount != snapshot.protocolCapture?.messageCount { pullProtocolRows() }
+            if s.protocolCapture != snapshot.protocolCapture { pullProtocolRows() }
             applySnapshot(s)
         }
-        if s.recording?.autoStopped == true { Task { await stopRecording() } }
         if let end = s.ended, end == .removed, phase != .removed, session != nil {
             if isRecording, let rec = engine.stopRecording() { lastRecording = rec }
             if isCapturingProtocol { keepProtocolCapture() }

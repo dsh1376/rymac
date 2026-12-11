@@ -1195,16 +1195,6 @@
         }
       }
     },
-    "开始记录后显示曲线": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The plot appears once recording starts"
-          }
-        }
-      }
-    },
     "引脚": {
       "localizations": {
         "en": {
@@ -1311,16 +1301,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "For"
-          }
-        }
-      }
-    },
-    "按 ⌘R 开始记录": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Press ⌘R to start recording"
           }
         }
       }
@@ -1585,6 +1565,16 @@
         }
       }
     },
+    "本次连接": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This Connection"
+          }
+        }
+      }
+    },
     "未发现设备": {
       "localizations": {
         "en": {
@@ -1705,6 +1695,16 @@
         }
       }
     },
+    "没有测量数据": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No measurement data"
+          }
+        }
+      }
+    },
     "测试请求": {
       "localizations": {
         "en": {
@@ -1721,16 +1721,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Message"
-          }
-        }
-      }
-    },
-    "清理旧固件…": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Removing old firmware…"
           }
         }
       }
@@ -2219,16 +2209,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Output modes"
-          }
-        }
-      }
-    },
-    "还没有曲线": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No Plot Yet"
           }
         }
       }

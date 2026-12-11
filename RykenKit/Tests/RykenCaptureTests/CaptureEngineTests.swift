@@ -15,11 +15,15 @@ func run(_ events: [DeviceEvent], intervalMs: Int = 100, autoStop: AutoStop? = n
     let engine = CaptureEngine()
     engine.startRecording(intervalMs: intervalMs, autoStop: autoStop, startNs: 1_000_000_000)
     if let protocolKind { engine.startProtocolCapture(kind: protocolKind, startNs: 1_000_000_000) }
+    await feed(events, to: engine)
+    return engine
+}
+
+private func feed(_ events: [DeviceEvent], to engine: CaptureEngine) async {
     let (stream, c) = AsyncStream.makeStream(of: DeviceEvent.self)
     for e in events { c.yield(e) }
     c.finish()
     await engine.consume(stream)
-    return engine
 }
 
 /// Frames every 8 ms, as the tester sends them, starting at t = 0.
@@ -28,6 +32,67 @@ func frames(count: Int, v: Float = 5, i: Float = 1) -> [DeviceEvent] {
 }
 
 @Suite struct CaptureEngineTests {
+    @Test func protocolMessageIDsSurviveBufferTrimmingAndCaptureRestart() async throws {
+        let engine = CaptureEngine()
+        engine.startProtocolCapture(kind: .pd, startNs: 0)
+        let limit = CaptureEngine.protocolMessageLimit
+        await feed((0...limit).map { index in
+            .protocolMessage([UInt8(truncatingIfNeeded: index)], uptimeNanoseconds: UInt64(index) * 1_000_000)
+        }, to: engine)
+        let status = try #require(engine.snapshot().protocolCapture)
+        #expect(status.firstMessageID == limit / 4)
+        #expect(status.firstMessageID + status.messageCount == limit + 1)
+        let firstID = engine.withProtocolLog { _, firstID in firstID }
+        #expect(firstID == limit / 4)
+        _ = engine.stopProtocolCapture()
+        engine.startProtocolCapture(kind: .pd, startNs: 0)
+        #expect(engine.snapshot().protocolCapture?.firstMessageID == limit + 1)
+    }
+
+    @Test func liveTraceAndAveragesContinueAcrossRecordingBoundaries() async throws {
+        let engine = CaptureEngine()
+        let origin: UInt64 = 1_000_000_000
+        func sample(_ voltage: Float, _ current: Float, at ms: UInt64) -> DeviceEvent {
+            .reading(reading(voltage, current), uptimeNanoseconds: origin + ms * 1_000_000)
+        }
+
+        await feed([sample(6, 1, at: 0), sample(9, 2, at: 100)], to: engine)
+        #expect(engine.snapshot().recording == nil)
+        let firstAverages = try #require(engine.snapshot().averages)
+        #expect(firstAverages.voltage == 7.5)
+        #expect(firstAverages.current == 1.5)
+        #expect(firstAverages.power == 12)
+        let firstMaximums = try #require(engine.snapshot().maximums)
+        #expect(firstMaximums.voltage == 9)
+        #expect(firstMaximums.current == 2)
+        #expect(firstMaximums.power == 18)
+        #expect(engine.withLiveTrace { trace, _ in trace.time } == [0])
+        let startDate = try #require(engine.snapshot().liveTrace?.startDate)
+
+        engine.startRecording(intervalMs: 100, startNs: origin + 200_000_000)
+        await feed([sample(3, 3, at: 200), sample(5, 3, at: 300)], to: engine)
+        let recording = try #require(engine.stopRecording())
+        #expect(recording.time == [0, 100])
+        #expect(recording.values(.power) == [9, 15])
+
+        await feed([sample(12, 1, at: 400), sample(8, 3, at: 500)], to: engine)
+        #expect(engine.snapshot().recording == nil)
+        let finalAverages = try #require(engine.snapshot().averages)
+        #expect(finalAverages.voltage == Float(43) / 6)
+        #expect(finalAverages.current == Float(13) / 6)
+        #expect(finalAverages.power == 14)
+        let finalMaximums = try #require(engine.snapshot().maximums)
+        #expect(finalMaximums.voltage == 12)
+        #expect(finalMaximums.current == 3)
+        #expect(finalMaximums.power == 24)
+        #expect(engine.snapshot().liveTrace?.startDate == startDate)
+        #expect(engine.snapshot().liveTrace?.lastPointMs == 400)
+        #expect(engine.withLiveTrace { trace, _ in trace.values(.power) } == [6, 18, 9, 15, 12])
+        #expect(engine.withLiveTrace { trace, pyramids in pyramids[.power]?.count == trace.count } == true)
+        #expect(CaptureEngine().snapshot().averages == nil)
+        #expect(CaptureEngine().snapshot().maximums == nil)
+    }
+
     @Test func binsFramesAndKeepsPyramidsInStep() async {
         let engine = await run(frames(count: 126)) // 0…1000 ms
         let s = engine.snapshot()

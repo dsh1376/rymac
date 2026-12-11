@@ -5,14 +5,14 @@ import RykenData
 
 /// Where a chart gets its points.
 enum ChartSource {
-    /// The recording in progress; read under the engine's lock on each draw.
+    /// The current connection's measurements, read under the engine's lock on each draw.
     case live(CaptureEngine)
     /// A finished recording with prebuilt pyramids.
     case document(ChartData)
 
     func withData<T>(_ body: (ChartData) -> T) -> T? {
         switch self {
-        case .live(let engine): engine.withRecording { rec, pyr in body(ChartData(recording: rec, pyramids: pyr)) }
+        case .live(let engine): engine.withLiveTrace { trace, pyr in body(ChartData(recording: trace, pyramids: pyr)) }
         case .document(let data): body(data)
         }
     }
@@ -274,7 +274,7 @@ struct ChartView: View {
             return true
         } ?? false
         if !drawn {
-            ctx.draw(Text(channels.isEmpty ? String(localized: "选择要显示的通道") : String(localized: "开始记录后显示曲线")).foregroundStyle(.secondary),
+            ctx.draw(Text(channels.isEmpty ? String(localized: "选择要显示的通道") : String(localized: "没有测量数据")).foregroundStyle(.secondary),
                      at: CGPoint(x: size.width / 2, y: size.height / 2))
         }
     }
@@ -337,7 +337,9 @@ struct ChartView: View {
                 ctx.fill(Path(ellipseIn: dot), with: .color(c.color))
             }
         }
-        let time = data.recording.timeText(at: i)
+        let ms = data.timeMs(i)
+        let time = startDate.map { TimeText.wallClock($0.addingTimeInterval(Double(ms) / 1000)) }
+            ?? TimeText.elapsed(milliseconds: ms)
         // Tooltip: time on top, then one row per channel with the value right-aligned.
         let width: CGFloat = 168, rowH: CGFloat = 16
         let tipX = px + 12 + width > plot.maxX ? px - 12 - width : px + 12

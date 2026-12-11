@@ -3,7 +3,7 @@ import RykenData
 
 /// Read-only view of a recording and its LOD pyramids for one drawing pass.
 ///
-/// Build it inside `CaptureEngine.withRecording` for live data, or once for a
+/// Build it inside `CaptureEngine.withLiveTrace` for live data, or once for a
 /// document. It does not copy point data.
 public struct ChartData: Sendable {
     public let recording: Recording

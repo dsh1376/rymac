@@ -190,7 +190,7 @@ struct RecordButton: View {
 
     var body: some View {
         if let seconds = model.presentation.recordingSeconds {
-            Button { Task { await model.stopRecording() } } label: {
+            Button { model.stopRecording() } label: {
                 HStack(spacing: 7) {
                     RoundedRectangle(cornerRadius: 2).fill(.white).frame(width: 9, height: 9)
                     Text(Fmt.clock(seconds: seconds)).monospacedDigit()
@@ -225,7 +225,7 @@ struct RecordButton: View {
             ? AutoStop(quantity: AutoStop.Quantity(rawValue: autoStopQuantity) ?? .power,
                        threshold: Float(autoStopThreshold), seconds: max(autoStopSeconds, 1))
             : nil
-        Task { await model.startRecording(rate: SamplingRate(rawValue: rate) ?? .sps10, autoStop: autoStop, wallClock: wallClock) }
+        model.startRecording(rate: SamplingRate(rawValue: rate) ?? .sps10, autoStop: autoStop, wallClock: wallClock)
     }
 }
 
@@ -300,7 +300,7 @@ private struct RecordSettings: View {
 enum ReadoutStyle: String, CaseIterable, Identifiable {
     /// Thin numerals keyed to the chart colors.
     case standard
-    /// The tester's own screen: solid color tiles with heavy white numerals.
+    /// Large numerals on colored tiles.
     case meter
     var id: String { rawValue }
     var label: String {
@@ -308,6 +308,13 @@ enum ReadoutStyle: String, CaseIterable, Identifiable {
         case .standard: String(localized: "标准")
         case .meter: String(localized: "仪表屏")
         }
+    }
+
+    static func selection(for stored: Binding<String>) -> Binding<Self> {
+        Binding(get: {
+            let value = stored.wrappedValue
+            return value == "statistics" ? .meter : Self(rawValue: value) ?? .standard
+        }, set: { stored.wrappedValue = $0.rawValue })
     }
 }
 
@@ -320,40 +327,41 @@ private struct ReadoutColumn: View {
         let snapshot = slow?.snapshot ?? model.snapshot
         let reading = snapshot.latest
             ?? Reading(voltage: 0, current: 0, dPlus: 0, dMinus: 0, cc1: 0, cc2: 0, temperature: nil, phoneBattery: 0)
+        let readoutStyle = ReadoutStyle.selection(for: $style)
         VStack(alignment: .leading, spacing: 0) {
-            Group {
-                if ReadoutStyle(rawValue: style) == .meter {
+            VStack(alignment: .leading, spacing: 10) {
+                if readoutStyle.wrappedValue == .meter {
                     MeterScreen(reading: reading)
                 } else {
-                    VStack(alignment: .leading, spacing: 14) {
-                        PrimaryReadout(channel: .voltage, value: reading.voltage, unit: "V")
-                        PrimaryReadout(channel: .current, value: reading.current, unit: "A")
-                        PrimaryReadout(channel: .power, value: reading.power, unit: "W")
-                    }
+                    PrimaryReadout(channel: .voltage, value: reading.voltage, unit: "V")
+                    PrimaryReadout(channel: .current, value: reading.current, unit: "A")
+                    PrimaryReadout(channel: .power, value: reading.power, unit: "W")
                 }
+                MeterSummary(reading: snapshot.latest, averages: snapshot.averages, maximums: snapshot.maximums)
             }
             .contextMenu {
-                Picker("读数样式", selection: $style) {
-                    ForEach(ReadoutStyle.allCases) { Text($0.label).tag($0.rawValue) }
+                Picker("读数样式", selection: readoutStyle) {
+                    ForEach(ReadoutStyle.allCases) { Text($0.label).tag($0) }
                 }
                 .pickerStyle(.inline)
             }
-            .padding(.bottom, 18)
+            .padding(.bottom, 10)
 
-            Divider().padding(.bottom, 14)
+            Divider().padding(.bottom, 10)
 
-            Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: 7) {
+            Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: 6) {
                 SecondaryRow("D+", Fmt.millivoltsAsVolts(reading.dPlus), "D−", Fmt.millivoltsAsVolts(reading.dMinus))
                 SecondaryRow("CC1", Fmt.millivoltsAsVolts(reading.cc1), "CC2", Fmt.millivoltsAsVolts(reading.cc2))
                 SecondaryRow("温度", Fmt.temperature(reading.temperature), "电量", String(format: "%.0f %%", reading.phoneBattery))
             }
             .font(.callout)
 
-            Spacer(minLength: 16)
+            Spacer(minLength: 12)
 
             SessionBlock(model: model, snapshot: snapshot)
         }
-        .padding(18)
+        .padding(.horizontal, 18)
+        .padding(.vertical, 14)
         .frame(maxHeight: .infinity, alignment: .top)
         .background(.fill.quinary)
         .task(id: model.id) {
@@ -395,8 +403,7 @@ private struct PrimaryReadout: View {
     }
 }
 
-/// The RK-X3's own display: a black panel with one solid tile per quantity.
-/// Tile colors come from the device screen, not the chart palette.
+/// Large readouts inspired by the tester's color display.
 private struct MeterScreen: View {
     let reading: Reading
 
@@ -438,6 +445,67 @@ private struct MeterTile: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(label)
         .accessibilityValue(Text("\(readoutText(value)) \(unit)"))
+    }
+}
+
+/// Compact comparison below the primary readouts.
+private struct MeterSummary: View {
+    let reading: Reading?
+    let averages: CaptureEngine.ElectricalValues?
+    let maximums: CaptureEngine.ElectricalValues?
+
+    var body: some View {
+        HStack(spacing: 4) {
+            column("MAX", label: "最大", color: Color(red: 0.65, green: 0.23, blue: 0.27),
+                   voltage: maximums?.voltage, current: maximums?.current, power: maximums?.power)
+            column("AVG", label: "平均", color: Color(red: 0.06, green: 0.41, blue: 0.43),
+                   voltage: averages?.voltage, current: averages?.current, power: averages?.power)
+            column("NOW", label: "实时", color: Color(red: 0.18, green: 0.34, blue: 0.69),
+                   voltage: reading?.voltage, current: reading?.current, power: reading?.power)
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("本次连接")
+    }
+
+    private func column(_ title: String, label: LocalizedStringKey, color: Color,
+                        voltage: Float?, current: Float?, power: Float?) -> some View {
+        VStack(spacing: 2) {
+            Text(verbatim: title)
+                .font(.caption2.weight(.semibold))
+                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 2)
+                .background(color, in: RoundedRectangle(cornerRadius: Theme.Radius.chip))
+                .accessibilityHidden(true)
+            value(voltage, channel: .voltage, unit: "V")
+            Divider().padding(.horizontal, 5)
+            value(current, channel: .current, unit: "A")
+            Divider().padding(.horizontal, 5)
+            value(power, channel: .power, unit: "W")
+        }
+        .padding(2)
+        .background(.fill.tertiary, in: RoundedRectangle(cornerRadius: Theme.Radius.panel))
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(label)
+    }
+
+    private func value(_ value: Float?, channel: Channel, unit: String) -> some View {
+        let number = value.map(readoutText) ?? "–"
+        return HStack(alignment: .firstTextBaseline, spacing: 3) {
+            Text(number)
+                .font(.caption.monospacedDigit().weight(.semibold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            Text(unit)
+                .font(.caption2.weight(.medium))
+                .foregroundStyle(.secondary)
+                .frame(width: 10, alignment: .trailing)
+        }
+        .frame(maxWidth: .infinity, alignment: .trailing)
+        .padding(.horizontal, 3)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(channel.label)
+        .accessibilityValue(Text("\(number) \(unit)"))
     }
 }
 
@@ -520,6 +588,8 @@ private struct PhaseMessage: View {
             } actions: {
                 Button("重试") { Task { await model.connect() } }
             }
+        case .online:
+            ProgressView()
         case .connecting:
             ProgressView("正在握手…")
         case .removed:
@@ -557,11 +627,12 @@ private struct OfflineExportRow: View {
 
 // MARK: Chart
 
-/// The live recording's chart, or the last finished one.
+/// The current connection's chart, independent of recording.
 private struct DeviceChart: View {
     let model: DeviceModel
     let isVisible: Bool
     @AppStorage("chartChannels") private var stored = "voltage,current,power"
+    @AppStorage("wallClockTime") private var wallClock = false
 
     private var channels: Binding<[Channel]> {
         Binding(get: { stored.split(separator: ",").compactMap { Channel(rawValue: String($0)) } },
@@ -570,18 +641,8 @@ private struct DeviceChart: View {
 
     var body: some View {
         if let update = model.chartUpdate {
-            ChartView(source: .live(model.engine), version: update.pointCount, dataEndMs: Double(update.endMs),
-                      startDate: update.wallClockStart, isVisible: isVisible, channels: channels)
-        } else if let data = model.lastChartData {
-            ChartView(source: .document(data), version: data.count, dataEndMs: Double(data.endMs),
-                      startDate: data.recording.timeStyle == .wallClock ? data.recording.startDate : nil,
-                      isVisible: isVisible, channels: channels)
-        } else {
-            ContentUnavailableView {
-                Label("还没有曲线", systemImage: "chart.xyaxis.line")
-            } description: {
-                Text("按 ⌘R 开始记录")
-            }
+            ChartView(source: .live(model.engine), version: update.pointCount, dataEndMs: Double(update.lastPointMs),
+                      startDate: wallClock ? update.startDate : nil, isVisible: isVisible, channels: channels)
         }
     }
 }

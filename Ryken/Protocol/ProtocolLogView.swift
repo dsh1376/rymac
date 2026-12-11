@@ -71,7 +71,10 @@ struct ProtocolTable: View {
                                         .font(.callout).foregroundStyle(.secondary)
                                 }
                             }
-                            .onChange(of: rows.count) { _, _ in
+                            .onChange(of: rows.last?.id) { _, _ in
+                                if selectedRow == nil, let selection, let first = rows.first, selection < first.id {
+                                    self.selection = nil
+                                }
                                 // .bottom centers the row horizontally and scrolls the cells away from the header.
                                 if follow, selectedRow == nil, let last = shown.last { proxy.scrollTo(last.id, anchor: .bottomLeading) }
                             }

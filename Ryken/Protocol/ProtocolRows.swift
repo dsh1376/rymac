@@ -51,10 +51,11 @@ struct ProtocolRowBuilder {
     /// Capabilities and contract, from every message (not only the filtered rows).
     private(set) var summary: ProtocolSummary
     private var lastSourceCapabilities: [PD.PowerDataObject] = []
-    private var nextID = 0
+    private(set) var nextID: Int
 
-    init(kind: ProtocolKind) {
+    init(kind: ProtocolKind, firstID: Int = 0) {
         self.kind = kind
+        nextID = firstID
         summary = kind == .pd ? .pd(PD.Summary()) : .ufcs(UFCS.Summary())
     }
 

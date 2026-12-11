@@ -22,19 +22,19 @@
 
 ## Features
 
-- **Live readings**: voltage, current, and power, plus D+, D−, CC1, CC2, temperature, and reported phone battery
+- **Live readings**: instantaneous and average voltage, current, and power, plus D+, D−, CC1, CC2, temperature, and reported phone battery
 - **Recording and charts**: 1 to 100 samples per second, pan and zoom, interval statistics, and auto-stop on low current or power
 - **Protocol capture**: decode USB Power Delivery (PD) and UFCS messages, filter them, and inspect every field. A side panel lists the charger's power levels (PDOs), the protocols they show (PD 3.0, PPS, AVS, EPR), and the current request
 - **Files**: open and save `.rdb`, `.rpd`, and `.rud` files that work with the original Windows program, import raw `.bin` recordings, and export CSV
 - **Mac-native**: a menu bar readout, a window for each connected tester, and Quick Look previews in Finder
-- **Two readout styles**: Standard, or Meter, which imitates the tester's colored screen
+- **Two readout styles**: Standard and Meter with large colored tiles. Both show a compact MAX, AVG, and NOW summary
 - **Firmware update** in USB-disk mode for the RK-X3 and RK-X3Pro
 - **Languages**: English and Simplified Chinese
 
 <table>
   <tr>
-    <td align="center" width="50%"><img src="docs/images/readout-standard.png" alt="Standard readout style" width="284" /><br /><sub>Standard readout</sub></td>
-    <td align="center" width="50%"><img src="docs/images/readout-meter.png" alt="Meter readout style" width="284" /><br /><sub>Meter readout</sub></td>
+    <td align="center" width="50%"><img src="docs/images/readout-standard.png" alt="Standard readout style" width="284" /><br /><sub>Standard</sub></td>
+    <td align="center" width="50%"><img src="docs/images/readout-meter.png" alt="Meter readout style" width="284" /><br /><sub>Meter</sub></td>
   </tr>
   <tr>
     <td colspan="2" align="center"><img src="docs/images/pd-capture.png" alt="PD capture with the capabilities panel" width="900" /><br /><sub>PD capture with the capabilities panel: protocols, PDOs, and the requested level</sub></td>
@@ -58,20 +58,20 @@ Quit other RyMac or RYKEN apps that are using the same tester before you connect
 ## Quick start
 
 1. Connect the tester's PC data port to the Mac. RyMac connects automatically by default. If automatic connection is off, use **Connect** in the device menu.
-2. Open **Live** and check the voltage, current, and power readouts. Open **Recording Settings** to change the sample rate, time axis, or auto-stop rule.
-3. Press **⌘R** to start recording and **⌘.** to stop. The chart shows voltage, current, and power by default. Open **Channel** for data-line voltages, temperature, reported phone battery, and accumulated charge or energy.
+2. Open **Live**. The chart and averages update as soon as the tester sends readings. The default channels are voltage, current, and power. Open **Channel** for data-line voltages, temperature, reported phone battery, and accumulated charge or energy.
+3. Press **⌘R** to start an exportable recording and **⌘.** to stop it. Open **Recording Settings** to change the sample rate, time axis, or auto-stop rule.
 4. Under **Last recording**, choose **Export…**. Save an `.rdb` to reopen it in RyMac, or a CSV for analysis.
 
 The recording rates are 1, 10, 50, and 100 samples per second; the default is 10. Auto-stop ends a recording when current or power stays at or below a threshold for the time you set. Export finished recordings and captures before you quit.
 
-The readout column has two styles, **Standard** and **Meter**. Change the style in Settings or from the readout's context menu.
+Choose **Standard** or **Meter** in Settings or from the readout's context menu.
 
 ## Usage
 
 | Task | How |
 | --- | --- |
-| Explore the chart | The default view shows the entire trace and expands as you record. Drag to pan. Scroll or pinch to zoom. Hover for values. Shift-drag for interval statistics. Double-click to return to the entire trace. |
-| Follow a live recording | Use **Follow latest** to keep new data in view. |
+| Explore the chart | The default view shows the entire trace for the current connection. Drag to pan. Scroll or pinch to zoom. Hover for values. Shift-drag for interval statistics. Double-click to return to the entire trace. |
+| Follow live measurements | Use **Follow latest** to keep new data in view. |
 | Switch pages | **⌘1** opens Live, **⌘2** opens PD, and **⌘3** opens UFCS. |
 | Capture protocol messages | Open PD or UFCS and click **Start capture**. Stop to export a nonempty capture. Filter by message, note, or raw data. Select a row to inspect its fields. PD can hide GoodCRC messages. The capabilities panel on the right shows the charger's PDOs or UFCS modes and marks the requested one; hide it with the panel button. |
 | Open a saved file | Press **⌘O** and select `.rdb`, `.rpd`, `.rud`, or a raw tester recording `.bin`. Open exported CSV files in a spreadsheet or analysis tool. |
@@ -88,7 +88,7 @@ File contents do not change with the language: CSV headers, file names, and deco
 
 ## Firmware updates
 
-The **Firmware Update…** window supports USB-disk update mode for the RK-X3 and RK-X3Pro. The app waits for the `RKX3IAP` volume and writes the selected firmware as `RKX3.bin`. Make sure the firmware matches the exact tester model and hardware revision, and keep the tester powered and connected until it restarts.
+The **Firmware Update…** window supports USB-disk update mode for the RK-X3 and RK-X3Pro. Automatic update waits for a new `RKX3IAP` volume on the selected tester's USB port. Manual mode requires exactly one upgrade disk. The app checks for `Ready.TXT`, deletes the `.bin` files in the root of the upgrade disk, and then writes `RKX3.bin`. Make sure the firmware matches the exact tester model and hardware revision, and keep the tester powered and connected until it restarts.
 
 > [!WARNING]
 > The flash step has not been verified on hardware. A power loss or disconnection during the write can leave the tester unable to start. See the safety and recovery details in the [user guide](docs/USER-GUIDE.zh-CN.md#7-固件更新).
