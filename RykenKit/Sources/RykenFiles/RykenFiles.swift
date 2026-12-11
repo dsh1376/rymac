@@ -56,7 +56,7 @@ public enum RykenFile {
 
     /// Reads a `.rdb` file. `fallbackTitle` is used when the file has no
     /// `chartTitle` (bare record arrays).
-    public static func readRecording(_ data: Data, fallbackTitle: String) throws(ReadError) -> Recording {
+    public static func readRecording(_ data: Data, fallbackTitle: String, calendar: Calendar = .current) throws(ReadError) -> Recording {
         let root = try decode(data)
         let items: [Any]
         var title = fallbackTitle
@@ -76,13 +76,15 @@ public enum RykenFile {
         var rec = Recording(title: title, intervalMs: interval)
         rec.reserveCapacity(items.count)
         var startDate: Date?
+        var previousWallTime: Date?
         for case let item as [String: Any] in items {
             var p = Point(timeMs: 0)
-            switch (item["time"] as? String).flatMap({ TimeText.parse($0) }) {
+            switch (item["time"] as? String).flatMap({ TimeText.parse($0, calendar: calendar, after: previousWallTime) }) {
             case .elapsed(let ms)?: p.timeMs = ms
             case .wallClock(let date)?:
                 let start = startDate ?? date
                 startDate = start
+                previousWallTime = date
                 p.timeMs = Int64((date.timeIntervalSince(start) * 1000).rounded())
             case nil: p.timeMs = Int64(rec.count) * Int64(interval)
             }
@@ -110,7 +112,7 @@ public enum RykenFile {
 
     /// Writes a `.rdb` file. Record keys keep the original `RegularData`
     /// field order; top-level keys are sorted, as serde_json's map writes them.
-    public static func write(_ rec: Recording, createdAt: Date = Date()) -> Data {
+    public static func write(_ rec: Recording, createdAt: Date = Date(), calendar: Calendar = .current) -> Data {
         var json = "{\"chartTitle\":\(quote(rec.title)),\"count\":\(rec.count),"
         json += "\"created_at\":\(quote(rfc3339(createdAt))),\"data\":["
         json.reserveCapacity(rec.count * 230)
@@ -120,7 +122,7 @@ public enum RykenFile {
             json += "{\"voltage\":\(num(p.voltage)),\"current\":\(num(p.current)),\"power\":\(num(p.power)),"
             json += "\"d_plus\":\(num(p.dPlus)),\"d_minus\":\(num(p.dMinus)),\"cc1\":\(num(p.cc1)),\"cc2\":\(num(p.cc2)),"
             json += "\"temperature\":\(p.temperature.map(String.init) ?? "null"),\"phone_power\":\(num(p.phoneBattery)),"
-            json += "\"charge\":\(num(p.charge)),\"energy\":\(num(p.energy)),\"time\":\(quote(rec.timeText(at: i)))}"
+            json += "\"charge\":\(num(p.charge)),\"energy\":\(num(p.energy)),\"time\":\(quote(rec.timeText(at: i, calendar: calendar)))}"
         }
         let elapsed = max(rec.elapsedMs, rec.time.last ?? 0)
         json += "],\"pollInterval\":\(rec.intervalMs),"

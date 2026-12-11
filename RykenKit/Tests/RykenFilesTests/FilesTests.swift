@@ -66,6 +66,23 @@ let fixtures = URL(fileURLWithPath: #filePath).deletingLastPathComponent().delet
         #expect(rec.timeStyle == .wallClock && rec.time == [0, 1250])
     }
 
+    @Test(arguments: [("2025-03-09T09:59:59Z", "2025-03-09T10:00:00Z"),
+                      ("2025-11-02T08:59:59Z", "2025-11-02T09:00:00Z")])
+    func systemTimeRecordingRoundTripsAcrossDaylightSavingChange(start: String, end: String) throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try #require(TimeZone(identifier: "America/Los_Angeles"))
+        let iso = ISO8601DateFormatter()
+        let startDate = try #require(iso.date(from: start))
+        let endDate = try #require(iso.date(from: end))
+        var rec = Recording(intervalMs: 1000, startDate: startDate, timeStyle: .wallClock)
+        rec.append(Point(timeMs: 0))
+        rec.append(Point(timeMs: Int64(endDate.timeIntervalSince(startDate) * 1000)))
+        let encoded = RykenFile.write(rec, createdAt: endDate, calendar: calendar)
+        let reopened = try RykenFile.readRecording(encoded, fallbackTitle: "x", calendar: calendar)
+        #expect(reopened.startDate == startDate)
+        #expect(reopened.time == [0, 1000])
+    }
+
     @Test func randomBytesAreADecodeError() {
         #expect(throws: RykenFile.ReadError.notUTF8) {
             try RykenFile.readRecording(Data([0xC3, 0x28 ^ 0x55, 0xFF, 0xFE].map { $0 ^ 0x55 }), fallbackTitle: "x")

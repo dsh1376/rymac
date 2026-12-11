@@ -22,8 +22,9 @@ public enum TimeText {
         case wallClock(Date)
     }
 
-    /// Parses either form. Hours of an elapsed time may exceed 99.
-    public static func parse(_ text: String, calendar: Calendar = .current) -> Parsed? {
+    /// Parses either form. A preceding sample resolves a clock time that repeats
+    /// when daylight saving time ends.
+    public static func parse(_ text: String, calendar: Calendar = .current, after previous: Date? = nil) -> Parsed? {
         let parts = text.split(separator: " ")
         switch parts.count {
         case 1:
@@ -32,8 +33,20 @@ public enum TimeText {
         case 2:
             let d = parts[0].split(separator: "-").compactMap { Int($0) }
             guard d.count == 3, let ms = clockMilliseconds(parts[1]),
-                  let day = calendar.date(from: DateComponents(year: d[0], month: d[1], day: d[2])) else { return nil }
-            return .wallClock(day.addingTimeInterval(Double(ms) / 1000))
+                  (0..<86_400_000).contains(ms) else { return nil }
+            let components = DateComponents(year: d[0], month: d[1], day: d[2],
+                                            hour: Int(ms / 3_600_000), minute: Int(ms / 60_000 % 60),
+                                            second: Int(ms / 1000 % 60))
+            guard let first = calendar.date(from: components) else { return nil }
+            let fraction = Double(ms % 1000) / 1000
+            let date = first.addingTimeInterval(fraction)
+            if let previous, date <= previous,
+               let repeated = calendar.nextDate(after: first, matching: components,
+                                                matchingPolicy: .strict, repeatedTimePolicy: .last) {
+                let later = repeated.addingTimeInterval(fraction)
+                if later > previous { return .wallClock(later) }
+            }
+            return .wallClock(date)
         default:
             return nil
         }

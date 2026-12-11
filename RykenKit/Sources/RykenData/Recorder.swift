@@ -33,6 +33,7 @@ public struct Recorder: Sendable {
     public private(set) var stopped = false
 
     private var binMs: Int64
+    private var binOriginMs: Int64 = 0
     private var binStart: Int64?
     private var acc = Accumulator()
     private var lastFrameMs: Int64?
@@ -67,9 +68,13 @@ public struct Recorder: Sendable {
         checkAutoStop(m, ms: ms)
 
         var appended = false
-        let bin = ms / binMs * binMs
+        let bin = binOriginMs + (ms - binOriginMs) / binMs * binMs
         if let start = binStart, bin != start {
+            let previousWidth = binMs
             appended = flush(binStartMs: start)
+            // Start the wider bins at the boundary after the last flushed bin.
+            // Aligning to zero could put this frame back in a committed bin.
+            if binMs != previousWidth { binOriginMs = bin }
         }
         binStart = bin
         acc.add(m, charge: charge, energy: energy)

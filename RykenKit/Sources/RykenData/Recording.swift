@@ -125,9 +125,9 @@ public struct Recording: Sendable {
     }
 
     /// Text of point `i`'s time in the recording's time style.
-    public func timeText(at i: Int) -> String {
+    public func timeText(at i: Int, calendar: Calendar = .current) -> String {
         if timeStyle == .wallClock, let startDate {
-            return TimeText.wallClock(startDate.addingTimeInterval(Double(time[i]) / 1000))
+            return TimeText.wallClock(startDate.addingTimeInterval(Double(time[i]) / 1000), calendar: calendar)
         }
         return TimeText.elapsed(milliseconds: time[i])
     }

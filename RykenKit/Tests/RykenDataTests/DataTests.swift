@@ -92,6 +92,17 @@ func reading(v: Float = 5, i: Float = 1, temperature: UInt16? = 30) -> Reading {
         #expect((r.recording.time.last ?? 0) > 9000)
     }
 
+    @Test func timestampsStayOrderedWhenBinWidthChanges() {
+        var r = Recorder(intervalMs: 100, byteLimit: Recording().byteCountPerPoint * 8)
+        for ms in stride(from: Int64(0), through: 1200, by: 10) {
+            r.add(reading(), atMs: ms)
+        }
+        r.finish()
+        #expect(r.recording.intervalMs == 200)
+        #expect(r.recording.time == [0, 200, 400, 600, 800, 900, 1100])
+        #expect(r.recording.framesRead == 121)
+    }
+
     @Test func missingTemperatureIsNaNInValues() {
         var r = Recorder(intervalMs: 10)
         r.add(reading(temperature: nil), atMs: 0)
