@@ -39,7 +39,7 @@
     <td align="center" width="50%"><img src="docs/images/readout-meter.png" alt="仪表屏读数样式" width="284" /><br /><sub>仪表屏</sub></td>
   </tr>
   <tr>
-    <td colspan="2" align="center"><img src="docs/images/pd-capture.png" alt="PD 抓包与报文详情" width="900" /><br /><sub>PD 抓包与报文详情</sub></td>
+    <td colspan="2" align="center"><img src="docs/images/pd-capture.png" alt="PD 抓包与能力面板" width="900" /><br /><sub>PD 抓包与能力面板：支持协议、PDO 档位和设备请求的档位</sub></td>
   </tr>
 </table>
 

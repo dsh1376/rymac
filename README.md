@@ -37,7 +37,7 @@
     <td align="center" width="50%"><img src="docs/images/readout-meter.png" alt="Meter readout style" width="284" /><br /><sub>Meter readout</sub></td>
   </tr>
   <tr>
-    <td colspan="2" align="center"><img src="docs/images/pd-capture.png" alt="PD capture with the message inspector" width="900" /><br /><sub>PD capture with the message inspector</sub></td>
+    <td colspan="2" align="center"><img src="docs/images/pd-capture.png" alt="PD capture with the capabilities panel" width="900" /><br /><sub>PD capture with the capabilities panel: protocols, PDOs, and the requested level</sub></td>
   </tr>
 </table>
 
