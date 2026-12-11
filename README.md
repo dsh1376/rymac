@@ -1,56 +1,99 @@
-# RYKEN Native for macOS
+<div align="center">
+  <img src="Ryken/Assets.xcassets/AppIcon.appiconset/icon_256@2x.png" alt="RYKEN Native icon" width="128" />
+  <h1>RYKEN Native</h1>
+  <p><b>A native macOS app for the RK-X3 USB power tester: live readings, recording, and PD/UFCS protocol capture.</b></p>
+  <p>English · <a href="README.zh-CN.md">简体中文</a></p>
+  <img src="https://img.shields.io/badge/macOS-14%2B-000000?style=flat-square&logo=apple&logoColor=white" alt="macOS 14+" />
+  <img src="https://img.shields.io/badge/Swift-6-F05138?style=flat-square&logo=swift&logoColor=white" alt="Swift 6" />
+  <img src="https://img.shields.io/badge/SwiftUI-native-0A84FF?style=flat-square" alt="SwiftUI" />
+  <img src="https://img.shields.io/badge/Apple_silicon_%2B_Intel-universal-555555?style=flat-square" alt="Universal binary" />
+  <img src="https://img.shields.io/badge/i18n-English_%C2%B7_%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-2EA44F?style=flat-square" alt="English and Simplified Chinese" />
+  <p>
+    <a href="../../releases"><b>Download</b></a> ·
+    <a href="docs/USER-GUIDE.zh-CN.md"><b>User guide</b></a> ·
+    <a href="CONTRIBUTING.md"><b>Contributing</b></a> ·
+    <a href="SECURITY.md"><b>Security</b></a>
+  </p>
+</div>
 
-[简体中文](README.zh-CN.md) · [User guide in Chinese](docs/USER-GUIDE.zh-CN.md)
+<p align="center">
+  <img src="docs/images/live.png" alt="RYKEN Native recording a 20 V USB-C PD charging session" width="900" />
+</p>
 
-RYKEN Native is a macOS app for the RK-X3 USB power tester. It shows live electrical readings, records measurements for charting and export, and captures USB Power Delivery (PD) and Universal Fast Charging Specification (UFCS) messages. Its SwiftUI interface includes a menu bar display and a window for each connected tester.
+## Features
 
-## Requirements and installation
+- **Live readings**: voltage, current, and power, plus D+, D−, CC1, CC2, temperature, and reported phone battery
+- **Recording and charts**: 1 to 100 samples per second, pan and zoom, interval statistics, and auto-stop on low current or power
+- **Protocol capture**: decode USB Power Delivery (PD) and UFCS messages, filter them, and inspect every field
+- **Files**: open and save `.rdb`, `.rpd`, and `.rud` files that work with the original Windows program, import raw `.bin` recordings, and export CSV
+- **Mac-native**: a menu bar readout, a window for each connected tester, and Quick Look previews in Finder
+- **Two readout styles**: Standard, or Meter, which imitates the tester's colored screen
+- **Firmware update** in USB-disk mode for the RK-X3 and RK-X3Pro
+- **Languages**: English and Simplified Chinese
 
-- macOS 14 or later on Apple silicon or Intel.
-- An RK-X3 and a USB data connection for live measurements. You can open saved files without a tester.
-- A charger and a load that negotiate the selected protocol for a PD or UFCS capture. Connect both through the tester's measurement ports.
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="docs/images/readout-standard.png" alt="Standard readout style" width="284" /><br /><sub>Standard readout</sub></td>
+    <td align="center" width="50%"><img src="docs/images/readout-meter.png" alt="Meter readout style" width="284" /><br /><sub>Meter readout</sub></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><img src="docs/images/pd-capture.png" alt="PD capture with the message inspector" width="900" /><br /><sub>PD capture with the message inspector</sub></td>
+  </tr>
+</table>
 
-Download the DMG from the [Releases](../../releases) page, or build it with `./package.sh`. Open the DMG, drag **RYKEN Native** to Applications, then open the app. The app is ad hoc signed and is distributed without Apple notarization, so macOS blocks the first launch. To open it, Control-click the app and choose **Open**. Quit other RYKEN instances that are using the same tester before connecting.
+## Install
 
-## Languages
+| Requirement | Details |
+| --- | --- |
+| Mac | macOS 14 or later, Apple silicon or Intel |
+| Tester | An RK-X3 on a USB data connection for live measurements. Saved files open without a tester. |
+| Protocol capture | A charger and a load that negotiate PD or UFCS, both connected through the tester's measurement ports |
 
-The interface is available in English and Simplified Chinese. RYKEN follows the macOS language order. To choose a language for RYKEN only, open System Settings > General > Language & Region > Applications.
+1. Download the DMG from the [Releases](../../releases) page, or build it with `./package.sh`.
+2. Open the DMG and drag **RYKEN Native** to Applications.
+3. The app is ad hoc signed and not notarized by Apple, so macOS blocks the first launch. Control-click the app and choose **Open**.
 
-File contents do not change with the language: CSV headers, file names, and decoded protocol fields in exported files stay the same in both languages.
+Quit other RYKEN instances that are using the same tester before you connect.
 
-## Start a recording
+## Quick start
 
-1. Connect the tester's PC data port to the Mac. RYKEN connects automatically by default. Use **Connect** in the device menu if automatic connection is off.
-2. Open **Live**. Check the voltage, current, and power readouts. Open **Recording Settings** to change the sample rate, time axis, or auto-stop rule.
-3. Press **⌘R** to start and **⌘.** to stop. The chart shows voltage, current, and power by default. Open **Channel** for data-line voltages, temperature, reported phone battery, and accumulated charge or energy.
-4. Under **Last recording**, choose **Export…** and save an `.rdb` for reopening in RYKEN or a CSV for analysis.
+1. Connect the tester's PC data port to the Mac. RYKEN connects automatically by default. If automatic connection is off, use **Connect** in the device menu.
+2. Open **Live** and check the voltage, current, and power readouts. Open **Recording Settings** to change the sample rate, time axis, or auto-stop rule.
+3. Press **⌘R** to start recording and **⌘.** to stop. The chart shows voltage, current, and power by default. Open **Channel** for data-line voltages, temperature, reported phone battery, and accumulated charge or energy.
+4. Under **Last recording**, choose **Export…**. Save an `.rdb` to reopen it in RYKEN, or a CSV for analysis.
 
-The recording rates are 1, 10, 50, and 100 samples per second. The default is 10. Auto-stop can end the recording when current or power stays at or below a threshold for the specified time. Export finished recordings and captures before quitting.
+The recording rates are 1, 10, 50, and 100 samples per second; the default is 10. Auto-stop ends a recording when current or power stays at or below a threshold for the time you set. Export finished recordings and captures before you quit.
 
-The readout column has two styles: **Standard** and **Meter**, which imitates the tester's colored screen. Change it in Settings or from the readout's context menu.
+The readout column has two styles, **Standard** and **Meter**. Change the style in Settings or from the readout's context menu.
 
-## Charts, captures, and files
+## Usage
 
-| Task | Controls |
+| Task | How |
 | --- | --- |
 | Explore the chart | Drag to pan. Scroll or pinch to zoom. Hover for values. Shift-drag for interval statistics. Double-click to fit the entire trace. |
 | Follow a live recording | Use **Follow latest** to keep new data in view. |
 | Switch pages | **⌘1** opens Live, **⌘2** opens PD, and **⌘3** opens UFCS. |
 | Capture protocol messages | Open PD or UFCS and click **Start capture**. Stop to export a nonempty capture. Filter by message, note, or raw data. Select a row to inspect its fields. PD can hide GoodCRC messages. |
 | Open a saved file | Press **⌘O** and select `.rdb`, `.rpd`, `.rud`, or a raw tester recording `.bin`. Open exported CSV files in a spreadsheet or analysis tool. |
-| Preview in Finder | Select an `.rdb`, `.rpd`, or `.rud` and press **Space**. Preview requires macOS to have registered the bundled Quick Look extension. |
-| Leave readings in the menu bar | Enable **Show live readings in the menu bar** in Settings. Close the main window to keep the session running. Use **⌘Q** to end the app and release the tester. |
+| Preview in Finder | Select an `.rdb`, `.rpd`, or `.rud` and press **Space**. macOS must have registered the bundled Quick Look extension. |
+| Keep readings in the menu bar | Enable **Show live readings in the menu bar** in Settings. Close the main window to keep the session running. Use **⌘Q** to quit the app and release the tester. |
 
-PD and UFCS capture are mutually exclusive on a tester. The capture page shows the message list and the voltage and current associated with each message. RYKEN can record while it monitors a protocol.
+A tester captures PD or UFCS, not both at once. The capture page lists the messages with the voltage and current at each message. RYKEN can record while it monitors a protocol.
+
+## Languages
+
+The interface is available in English and Simplified Chinese, and follows the macOS language order. To choose a language for RYKEN only, open System Settings > General > Language & Region > Applications.
+
+File contents do not change with the language: CSV headers, file names, and decoded protocol fields in exported files are the same in both languages.
 
 ## Firmware updates
 
-The **Firmware Update…** window supports USB-disk update mode for the RK-X3 and RK-X3Pro. The app waits for the `RKX3IAP` volume and writes the selected firmware as `RKX3.bin`. Confirm that the firmware matches the exact tester model and hardware revision. Keep the tester powered and connected until it restarts.
+The **Firmware Update…** window supports USB-disk update mode for the RK-X3 and RK-X3Pro. The app waits for the `RKX3IAP` volume and writes the selected firmware as `RKX3.bin`. Make sure the firmware matches the exact tester model and hardware revision, and keep the tester powered and connected until it restarts.
 
 > [!WARNING]
 > The flash step has not been verified on hardware. A power loss or disconnection during the write can leave the tester unable to start. See the safety and recovery details in the [user guide](docs/USER-GUIDE.zh-CN.md#7-固件更新).
 
-## Build and test
+## Build from source
 
 Use Xcode 27.2, the version used to build and test this project. Run these commands from the repository root.
 
@@ -71,7 +114,23 @@ make check
 
 User-facing strings live in String Catalogs (`Localizable.xcstrings`) in `Ryken/`, `RykenQuickLook/`, and each `RykenKit/Sources/*/Resources/` folder. The source language is Simplified Chinese. When you add or change a string, build the app in Xcode, add the English translation in the catalog, then run `make localization`.
 
-## Continuous integration
+<details>
+<summary><b>Repository layout</b></summary>
+
+| Path | Contents |
+| --- | --- |
+| `Ryken/` | SwiftUI app |
+| `RykenQuickLook/` | Finder Quick Look preview extension |
+| `RykenKit/` | Swift package: device session, recording, charts, file formats, PD and UFCS decoding, firmware update |
+| `RykenKit/Sources/rkprobe/` | Command-line probe for the tester |
+| `scripts/` | Repository checks, such as the String Catalog check |
+| `tools/` | App icon generator and the golden-file generator for the analyzer tests |
+| `docs/` | [Architecture notes](docs/ARCHITECTURE.md), the Chinese user guide, and README images |
+
+</details>
+
+<details>
+<summary><b>Continuous integration and releases</b></summary>
 
 GitHub Actions run these workflows. All actions are pinned to commit SHAs, and Dependabot keeps them current.
 
@@ -84,18 +143,8 @@ GitHub Actions run these workflows. All actions are pinned to commit SHAs, and D
 
 To publish a release, set `MARKETING_VERSION` in the Xcode project, then push a matching tag, for example `git tag v1.0.0 && git push origin v1.0.0`.
 
+</details>
+
 ## Contributing and security
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, checks, and the localization workflow. AI agents follow [AGENTS.md](AGENTS.md). Report vulnerabilities privately as described in [SECURITY.md](SECURITY.md).
-
-## Repository layout
-
-| Path | Contents |
-| --- | --- |
-| `Ryken/` | SwiftUI app |
-| `RykenQuickLook/` | Finder Quick Look preview extension |
-| `RykenKit/` | Swift package: device session, recording, charts, file formats, PD and UFCS decoding, firmware update |
-| `RykenKit/Sources/rkprobe/` | Command-line probe for the tester |
-| `scripts/` | Repository checks, such as the String Catalog check |
-| `tools/` | App icon generator and the golden-file generator for the analyzer tests |
-| `docs/` | [Architecture notes](docs/ARCHITECTURE.md) and the Chinese user guide |

@@ -1,27 +1,74 @@
-# RYKEN Native 原生 macOS 版
+<div align="center">
+  <img src="Ryken/Assets.xcassets/AppIcon.appiconset/icon_256@2x.png" alt="RYKEN Native 图标" width="128" />
+  <h1>RYKEN Native</h1>
+  <p><b>RK-X3 USB 功率测试仪的原生 macOS 上位机：实时读数、录制曲线、PD/UFCS 协议抓包。</b></p>
+  <p><a href="README.md">English</a> · 简体中文</p>
+  <img src="https://img.shields.io/badge/macOS-14%2B-000000?style=flat-square&logo=apple&logoColor=white" alt="macOS 14+" />
+  <img src="https://img.shields.io/badge/Swift-6-F05138?style=flat-square&logo=swift&logoColor=white" alt="Swift 6" />
+  <img src="https://img.shields.io/badge/SwiftUI-native-0A84FF?style=flat-square" alt="SwiftUI" />
+  <img src="https://img.shields.io/badge/Apple_silicon_%2B_Intel-universal-555555?style=flat-square" alt="通用二进制" />
+  <img src="https://img.shields.io/badge/i18n-English_%C2%B7_%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-2EA44F?style=flat-square" alt="英文与简体中文" />
+  <p>
+    <a href="../../releases"><b>下载</b></a> ·
+    <a href="docs/USER-GUIDE.zh-CN.md"><b>用户说明书</b></a> ·
+    <a href="CONTRIBUTING.md"><b>参与贡献</b></a> ·
+    <a href="SECURITY.md"><b>安全</b></a>
+  </p>
+</div>
 
-[English](README.md) · [用户说明书](docs/USER-GUIDE.zh-CN.md)
+<p align="center">
+  <img src="docs/images/live.png" alt="RYKEN Native 录制一段 20 V USB-C PD 充电过程" width="900" />
+</p>
 
-RYKEN Native 是 RK-X3 USB 功率测试仪的 macOS 上位机。它可以查看实时电气读数、录制测量数据并绘图或导出，也可捕获 USB Power Delivery（PD）和融合快充标准（UFCS）的报文。界面采用 SwiftUI，支持菜单栏读数，每台已连接的测试仪也可单独打开一个窗口。
+> 截图为英文界面。系统首选语言为中文时，应用显示中文。
 
-## 系统要求与安装
+## 功能
 
-- 搭载 Apple 芯片或 Intel 处理器的 Mac，运行 macOS 14 或更高版本。
-- 查看实时读数需要通过 USB 数据线连接 RK-X3。打开已保存的文件无需连接测试仪。
-- 捕获 PD 或 UFCS 报文需要能协商相应协议的充电器和负载。将两者接到测试仪的测量端口。
+- **实时读数**：电压、电流、功率，以及 D+、D−、CC1、CC2、温度和设备上报的手机电量
+- **录制与图表**：每秒 1 到 100 个采样点，可平移缩放、查看区间统计，电流或功率过低时可自动停止
+- **协议抓包**：解析 USB Power Delivery（PD）和融合快充标准（UFCS）报文，可筛选并查看每个字段
+- **文件**：打开和保存与原 Windows 程序互通的 `.rdb`、`.rpd`、`.rud`，导入测试仪原始记录 `.bin`，导出 CSV
+- **Mac 原生体验**：菜单栏读数，每台测试仪单独一个窗口，访达快速查看预览
+- **两种读数样式**：标准，或模仿测试仪彩色屏幕的仪表屏
+- **固件更新**：支持 RK-X3 和 RK-X3Pro 的 U 盘升级模式
+- **语言**：简体中文和英文
 
-打开 `build/RYKEN-Native-1.0-macOS.dmg`，把 **RYKEN Native** 拖入「应用程序」，再打开应用。本地构建采用临时签名，未经 Apple 公证。同一台测试仪正在被另一个 RYKEN 实例使用时，请先退出那个实例。
+<table>
+  <tr>
+    <td align="center" width="50%"><img src="docs/images/readout-standard.png" alt="标准读数样式" width="284" /><br /><sub>标准</sub></td>
+    <td align="center" width="50%"><img src="docs/images/readout-meter.png" alt="仪表屏读数样式" width="284" /><br /><sub>仪表屏</sub></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><img src="docs/images/pd-capture.png" alt="PD 抓包与报文详情" width="900" /><br /><sub>PD 抓包与报文详情</sub></td>
+  </tr>
+</table>
 
-## 开始录制
+## 安装
 
-1. 用测试仪的 PC 数据端口连接 Mac。RYKEN 默认自动连接。如果关闭了自动连接，请点「连接」。
+| 要求 | 说明 |
+| --- | --- |
+| Mac | macOS 14 或更高版本，Apple 芯片或 Intel 处理器 |
+| 测试仪 | 查看实时读数需要通过 USB 数据线连接 RK-X3。打开已保存的文件无需连接测试仪。 |
+| 协议抓包 | 能协商 PD 或 UFCS 的充电器和负载，两者都接到测试仪的测量端口 |
+
+1. 从 [Releases](../../releases) 页面下载 DMG，或用 `./package.sh` 自行构建。
+2. 打开 DMG，把 **RYKEN Native** 拖入「应用程序」。
+3. 应用采用临时签名，未经 Apple 公证，首次打开会被 macOS 拦截。请按住 Control 点按应用，选择「打开」。
+
+同一台测试仪正在被另一个 RYKEN 实例使用时，请先退出那个实例。
+
+## 快速开始
+
+1. 用测试仪的 PC 数据端口连接 Mac。RYKEN 默认自动连接。如果关闭了自动连接，请在设备菜单中点「连接」。
 2. 切到「实时」，确认电压、电流和功率读数。要调整采样率、时间轴或自动停止规则，请打开「记录设置」。
 3. 按 **⌘R** 开始，按 **⌘.** 停止。图表默认显示电压、电流和功率。打开「通道」可添加数据线电压、温度、设备上报的手机电量、累计电量或累计能量。
 4. 在「上次记录」中选择「导出…」。保存为 `.rdb` 可用 RYKEN 重新打开，保存为 CSV 可交给其他工具分析。
 
 录制可选每秒 1、10、50 或 100 个采样点，默认 10 个。开启自动停止后，电流或功率持续低于或等于指定阈值，达到设定的时间，录制就会结束。退出 RYKEN 前，请导出要保留的记录和抓包。
 
-## 图表、抓包与文件
+读数栏有「标准」和「仪表屏」两种样式，可在设置中切换，也可在读数上点右键切换。
+
+## 使用
 
 | 操作 | 用法 |
 | --- | --- |
@@ -33,15 +80,24 @@ RYKEN Native 是 RK-X3 USB 功率测试仪的 macOS 上位机。它可以查看�
 | 在访达预览 | 选中 `.rdb`、`.rpd` 或 `.rud`，按**空格键**。macOS 需先注册应用内附的快速查看扩展。 |
 | 在菜单栏保留读数 | 在设置中开启「在菜单栏显示实时读数」。关闭主窗口后，会话继续运行。按 **⌘Q** 退出应用并释放测试仪。 |
 
-同一台测试仪一次只能抓取 PD 或 UFCS 其中一种协议。抓包页会显示报文列表，以及各条报文对应的电压和电流。原生版打开协议文件时会显示报文列表。抓包可与测量录制同时进行。
+同一台测试仪一次只能抓取 PD 或 UFCS 其中一种协议。抓包页会显示报文列表，以及各条报文对应的电压和电流。抓包可与测量录制同时进行。
+
+## 语言
+
+界面支持简体中文和英文，跟随 macOS 的语言顺序。若只想改 RYKEN 的语言，请打开「系统设置 > 通用 > 语言与地区 > 应用程序」。
+
+文件内容不随语言变化：导出文件中的 CSV 表头、文件名和协议解析字段在两种语言下相同。
 
 ## 固件更新
 
-「固件更新…」窗口支持 RK-X3 和 RK-X3Pro 的 U 盘升级模式。应用等待 `RKX3IAP` 卷出现，并将所选固件写为 `RKX3.bin`。请确认固件与测试仪的具体型号和硬件版本匹配，并保持供电和连接，直至测试仪重启。实际刷写流程尚待实机验证。操作风险与状态说明见[用户说明书](docs/USER-GUIDE.zh-CN.md#7-固件更新)。
+「固件更新…」窗口支持 RK-X3 和 RK-X3Pro 的 U 盘升级模式。应用等待 `RKX3IAP` 卷出现，并将所选固件写为 `RKX3.bin`。请确认固件与测试仪的具体型号和硬件版本匹配，并保持供电和连接，直至测试仪重启。
 
-## 构建与测试
+> [!WARNING]
+> 实际刷写流程尚待实机验证。写入时断电或拔线会让测试仪无法启动。操作风险与恢复方法见[用户说明书](docs/USER-GUIDE.zh-CN.md#7-固件更新)。
 
-请使用本项目已验证的 Xcode 27.2，并在 `ryken-native/` 目录执行以下命令。
+## 从源码构建
+
+请使用本项目已验证的 Xcode 27.2，并在仓库根目录执行以下命令。
 
 ```sh
 # 运行 Swift 包的测试，无需测试仪。
@@ -53,6 +109,44 @@ xcodebuild build -project Ryken.xcodeproj -scheme Ryken \
 
 # 在 build/ 中生成通用 Release 版应用和磁盘映像。
 ./package.sh
+
+# 运行本地化检查、工作流检查和包测试。
+make check
 ```
 
-`Ryken/` 是 SwiftUI 应用，`RykenQuickLook/` 是访达的快速查看扩展，`RykenKit/` 提供设备会话、录制、图表、文件格式、协议解码及固件更新逻辑。详情见[架构文档](docs/ARCHITECTURE.md)。
+界面文字保存在字符串目录（`Localizable.xcstrings`）中，位于 `Ryken/`、`RykenQuickLook/` 和各个 `RykenKit/Sources/*/Resources/` 目录。源语言为简体中文。新增或修改文字后，先在 Xcode 中构建，再在目录中补上英文译文，最后运行 `make localization`。
+
+<details>
+<summary><b>目录结构</b></summary>
+
+| 路径 | 内容 |
+| --- | --- |
+| `Ryken/` | SwiftUI 应用 |
+| `RykenQuickLook/` | 访达快速查看扩展 |
+| `RykenKit/` | Swift 包：设备会话、录制、图表、文件格式、PD 与 UFCS 解码、固件更新 |
+| `RykenKit/Sources/rkprobe/` | 测试仪命令行探测工具 |
+| `scripts/` | 仓库检查脚本，例如字符串目录检查 |
+| `tools/` | 应用图标生成器，以及解码器测试用的基准文件生成器 |
+| `docs/` | [架构文档](docs/ARCHITECTURE.md)、用户说明书和 README 图片 |
+
+</details>
+
+<details>
+<summary><b>持续集成与发布</b></summary>
+
+GitHub Actions 运行以下工作流。所有 Action 都按提交 SHA 固定版本，由 Dependabot 保持更新。
+
+| 工作流 | 触发条件 | 内容 |
+| --- | --- | --- |
+| [CI](.github/workflows/ci.yml) | 推送到 `main`、拉取请求、手动 | 在 `xcode-27` 运行器上运行 RykenKit 测试，构建通用应用和 DMG，检查签名、架构、快速查看扩展和英文资源，并把 DMG 上传为工作流产物。只改文档或仓库设置时跳过。 |
+| [Lint](.github/workflows/lint.yml) | 推送到 `main`、拉取请求、手动 | 用 `scripts/check_localization.py` 检查字符串目录，用 actionlint 检查工作流。 |
+| [Secrets](.github/workflows/secrets.yml) | 推送到 `main`、拉取请求、手动 | 用 gitleaks 扫描完整历史。 |
+| [Release](.github/workflows/release.yml) | 标签 `v*` | 运行检查，构建 DMG，确认标签与应用版本一致，并发布附带 DMG 和 `SHA256SUMS.txt` 的 GitHub Release。公开仓库还会生成构建来源证明。 |
+
+发布新版本时，先在 Xcode 项目中设置 `MARKETING_VERSION`，再推送对应标签，例如 `git tag v1.0.0 && git push origin v1.0.0`。
+
+</details>
+
+## 参与贡献与安全
+
+开发环境、检查项和本地化流程见 [CONTRIBUTING.md](CONTRIBUTING.md)。AI 代理请遵循 [AGENTS.md](AGENTS.md)。安全问题请按 [SECURITY.md](SECURITY.md) 私下报告。
