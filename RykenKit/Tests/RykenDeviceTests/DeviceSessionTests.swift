@@ -91,7 +91,10 @@ func collect(_ s: DeviceSession, until stop: @escaping @Sendable (DeviceEvent) -
         let id = try await s.connect(date: handshakeDate)
         #expect(id.serial == "25120120")
         #expect(id.firmwareVersion == "V2.01")
-        try await Task.sleep(for: .milliseconds(70))
+        // Wait for two heartbeats with a deadline, not a fixed sleep: a loaded CI runner can delay them.
+        let heartbeats = { t.sent.filter { $0[2] == Command.heartbeat.rawValue }.count }
+        let deadline = ContinuousClock.now + .seconds(2)
+        while heartbeats() < 2, ContinuousClock.now < deadline { try await Task.sleep(for: .milliseconds(10)) }
         let commands = t.sent.map { $0[2] }
         #expect(Array(commands.prefix(2)) == [Command.handshake.rawValue, Command.ready.rawValue])
         #expect(commands.filter { $0 == Command.heartbeat.rawValue }.count >= 2)

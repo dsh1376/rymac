@@ -28,7 +28,13 @@ rm -rf "$stage" "$dmg"
 mkdir -p "$stage"
 ditto "$app" "$stage/RYKEN Native.app"
 ln -s /Applications "$stage/Applications"
-hdiutil create -volname "RYKEN Native" -srcfolder "$stage" -ov -format UDZO "$dmg" >/dev/null
+# hdiutil fails intermittently on hosted runners; retry before giving up.
+for attempt in 1 2 3; do
+  hdiutil create -volname "RYKEN Native" -srcfolder "$stage" -ov -format UDZO "$dmg" >/dev/null && break
+  if [ "$attempt" -eq 3 ]; then exit 1; fi
+  echo "hdiutil create failed (attempt $attempt); retrying" >&2
+  sleep $((attempt * 5))
+done
 rm -rf "$stage"
 echo "built $app"
 echo "built $dmg"
