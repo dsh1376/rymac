@@ -1,7 +1,7 @@
 <div align="center">
-  <img src="Ryken/Assets.xcassets/AppIcon.appiconset/icon_256@2x.png" alt="RYKEN Native icon" width="128" />
-  <h1>RYKEN Native</h1>
-  <p><b>A native macOS app for the RK-X3 USB power tester: live readings, recording, and PD/UFCS protocol capture.</b></p>
+  <img src="Ryken/Assets.xcassets/AppIcon.appiconset/icon_256@2x.png" alt="RyMac icon" width="128" />
+  <h1>RyMac</h1>
+  <p><b>A native macOS app for the RYKEN RK-X3 USB-C power meter: live voltage, current, and power readings, recording, and USB PD (PPS, AVS, EPR) and UFCS protocol capture.</b></p>
   <p>English · <a href="README.zh-CN.md">简体中文</a></p>
   <img src="https://img.shields.io/badge/macOS-14%2B-000000?style=flat-square&logo=apple&logoColor=white" alt="macOS 14+" />
   <img src="https://img.shields.io/badge/Swift-6-F05138?style=flat-square&logo=swift&logoColor=white" alt="Swift 6" />
@@ -17,7 +17,7 @@
 </div>
 
 <p align="center">
-  <img src="docs/images/live.png" alt="RYKEN Native recording a 20 V USB-C PD charging session" width="900" />
+  <img src="docs/images/live.png" alt="RyMac recording a 20 V USB-C PD charging session" width="900" />
 </p>
 
 ## Features
@@ -50,17 +50,17 @@
 | Protocol capture | A charger and a load that negotiate PD or UFCS, both connected through the tester's measurement ports |
 
 1. Download the DMG from the [Releases](../../releases) page, or build it with `./package.sh`.
-2. Open the DMG and drag **RYKEN Native** to Applications.
+2. Open the DMG and drag **RyMac** to Applications.
 3. The app is ad hoc signed and not notarized by Apple, so macOS blocks the first launch. Control-click the app and choose **Open**.
 
-Quit other RYKEN instances that are using the same tester before you connect.
+Quit other RyMac or RYKEN apps that are using the same tester before you connect.
 
 ## Quick start
 
-1. Connect the tester's PC data port to the Mac. RYKEN connects automatically by default. If automatic connection is off, use **Connect** in the device menu.
+1. Connect the tester's PC data port to the Mac. RyMac connects automatically by default. If automatic connection is off, use **Connect** in the device menu.
 2. Open **Live** and check the voltage, current, and power readouts. Open **Recording Settings** to change the sample rate, time axis, or auto-stop rule.
 3. Press **⌘R** to start recording and **⌘.** to stop. The chart shows voltage, current, and power by default. Open **Channel** for data-line voltages, temperature, reported phone battery, and accumulated charge or energy.
-4. Under **Last recording**, choose **Export…**. Save an `.rdb` to reopen it in RYKEN, or a CSV for analysis.
+4. Under **Last recording**, choose **Export…**. Save an `.rdb` to reopen it in RyMac, or a CSV for analysis.
 
 The recording rates are 1, 10, 50, and 100 samples per second; the default is 10. Auto-stop ends a recording when current or power stays at or below a threshold for the time you set. Export finished recordings and captures before you quit.
 
@@ -78,11 +78,11 @@ The readout column has two styles, **Standard** and **Meter**. Change the style 
 | Preview in Finder | Select an `.rdb`, `.rpd`, or `.rud` and press **Space**. macOS must have registered the bundled Quick Look extension. |
 | Keep readings in the menu bar | Enable **Show live readings in the menu bar** in Settings. Close the main window to keep the session running. Use **⌘Q** to quit the app and release the tester. |
 
-A tester captures PD or UFCS, not both at once. The capture page lists the messages with the voltage and current at each message. RYKEN can record while it monitors a protocol.
+A tester captures PD or UFCS, not both at once. The capture page lists the messages with the voltage and current at each message. RyMac can record while it monitors a protocol.
 
 ## Languages
 
-The interface is available in English and Simplified Chinese, and follows the macOS language order by default. To choose a language for RYKEN only, open RYKEN Settings and set **Language**, then click **Relaunch Now**. The setting is the same as the one in System Settings > General > Language & Region > Applications. Finder Quick Look previews always follow macOS.
+The interface is available in English and Simplified Chinese, and follows the macOS language order by default. To choose a language for RyMac only, open RyMac Settings and set **Language**, then click **Relaunch Now**. The setting is the same as the one in System Settings > General > Language & Region > Applications. Finder Quick Look previews always follow macOS.
 
 File contents do not change with the language: CSV headers, file names, and decoded protocol fields in exported files are the same in both languages.
 

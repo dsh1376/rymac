@@ -30,7 +30,7 @@ jobs:
         run: ./package.sh
       - name: Check tag against app version
         run: |
-          version=$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "build/RYKEN Native.app/Contents/Info.plist")
+          version=$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "build/RyMac.app/Contents/Info.plist")
           tag="${GITHUB_REF_NAME#v}"
           case "$tag" in
             "$version"|"$version".*) ;;
@@ -56,4 +56,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$GITHUB_REF_NAME" build/*.dmg build/SHA256SUMS.txt \
-            --title "RYKEN Native $GITHUB_REF_NAME" --generate-notes
+            --title "RyMac $GITHUB_REF_NAME" --generate-notes

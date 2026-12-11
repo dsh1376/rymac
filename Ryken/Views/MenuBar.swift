@@ -44,7 +44,7 @@ struct MenuBarContent: View {
                 Divider()
             }
             HStack {
-                Button("打开 RYKEN") { activate(); openWindow(id: "main") }
+                Button("打开 RyMac") { activate(); openWindow(id: "main") }
                 Spacer()
                 Button("退出") { NSApp.terminate(nil) }
             }

@@ -1,7 +1,7 @@
 <div align="center">
-  <img src="Ryken/Assets.xcassets/AppIcon.appiconset/icon_256@2x.png" alt="RYKEN Native 图标" width="128" />
-  <h1>RYKEN Native</h1>
-  <p><b>RK-X3 USB 功率测试仪的原生 macOS 上位机：实时读数、录制曲线、PD/UFCS 协议抓包。</b></p>
+  <img src="Ryken/Assets.xcassets/AppIcon.appiconset/icon_256@2x.png" alt="RyMac 图标" width="128" />
+  <h1>RyMac</h1>
+  <p><b>RYKEN RK-X3 USB-C 功率计（电流表、测试仪）的原生 macOS 上位机：实时电压、电流、功率读数，录制曲线，USB PD（PPS、AVS、EPR）和 UFCS 快充协议抓包。</b></p>
   <p><a href="README.md">English</a> · 简体中文</p>
   <img src="https://img.shields.io/badge/macOS-14%2B-000000?style=flat-square&logo=apple&logoColor=white" alt="macOS 14+" />
   <img src="https://img.shields.io/badge/Swift-6-F05138?style=flat-square&logo=swift&logoColor=white" alt="Swift 6" />
@@ -17,7 +17,7 @@
 </div>
 
 <p align="center">
-  <img src="docs/images/live.png" alt="RYKEN Native 录制一段 20 V USB-C PD 充电过程" width="900" />
+  <img src="docs/images/live.png" alt="RyMac 录制一段 20 V USB-C PD 充电过程" width="900" />
 </p>
 
 > 截图为英文界面。系统首选语言为中文时，应用显示中文。
@@ -52,19 +52,19 @@
 | 协议抓包 | 能协商 PD 或 UFCS 的充电器和负载，两者都接到测试仪的测量端口 |
 
 1. 从 [Releases](../../releases) 页面下载 DMG，或用 `./package.sh` 自行构建。
-2. 打开 DMG，把 **RYKEN Native** 拖入「应用程序」。
+2. 打开 DMG，把 **RyMac** 拖入「应用程序」。
 3. 应用采用临时签名，未经 Apple 公证，首次打开会被 macOS 拦截。请按住 Control 点按应用，选择「打开」。
 
-同一台测试仪正在被另一个 RYKEN 实例使用时，请先退出那个实例。
+同一台测试仪正在被另一个 RyMac 或 RYKEN 程序使用时，请先退出那个程序。
 
 ## 快速开始
 
-1. 用测试仪的 PC 数据端口连接 Mac。RYKEN 默认自动连接。如果关闭了自动连接，请在设备菜单中点「连接」。
+1. 用测试仪的 PC 数据端口连接 Mac。RyMac 默认自动连接。如果关闭了自动连接，请在设备菜单中点「连接」。
 2. 切到「实时」，确认电压、电流和功率读数。要调整采样率、时间轴或自动停止规则，请打开「记录设置」。
 3. 按 **⌘R** 开始，按 **⌘.** 停止。图表默认显示电压、电流和功率。打开「通道」可添加数据线电压、温度、设备上报的手机电量、累计电量或累计能量。
-4. 在「上次记录」中选择「导出…」。保存为 `.rdb` 可用 RYKEN 重新打开，保存为 CSV 可交给其他工具分析。
+4. 在「上次记录」中选择「导出…」。保存为 `.rdb` 可用 RyMac 重新打开，保存为 CSV 可交给其他工具分析。
 
-录制可选每秒 1、10、50 或 100 个采样点，默认 10 个。开启自动停止后，电流或功率持续低于或等于指定阈值，达到设定的时间，录制就会结束。退出 RYKEN 前，请导出要保留的记录和抓包。
+录制可选每秒 1、10、50 或 100 个采样点，默认 10 个。开启自动停止后，电流或功率持续低于或等于指定阈值，达到设定的时间，录制就会结束。退出 RyMac 前，请导出要保留的记录和抓包。
 
 读数栏有「标准」和「仪表屏」两种样式，可在设置中切换，也可在读数上点右键切换。
 
@@ -84,7 +84,7 @@
 
 ## 语言
 
-界面支持简体中文和英文，默认跟随 macOS 的语言顺序。若只想改 RYKEN 的语言，请在 RYKEN 设置中选择「语言」，再点「立即重新启动」。这个选项与「系统设置 > 通用 > 语言与地区 > 应用程序」里的设置相同。访达快速查看预览始终跟随 macOS。
+界面支持简体中文和英文，默认跟随 macOS 的语言顺序。若只想改 RyMac 的语言，请在 RyMac 设置中选择「语言」，再点「立即重新启动」。这个选项与「系统设置 > 通用 > 语言与地区 > 应用程序」里的设置相同。访达快速查看预览始终跟随 macOS。
 
 文件内容不随语言变化：导出文件中的 CSV 表头、文件名和协议解析字段在两种语言下相同。
 

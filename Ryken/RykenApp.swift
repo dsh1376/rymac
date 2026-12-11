@@ -7,7 +7,7 @@ struct RykenApp: App {
     @AppStorage("showMenuBarExtra") private var showMenuBarExtra = true
 
     var body: some Scene {
-        WindowGroup("RYKEN", id: "main") {
+        WindowGroup("RyMac", id: "main") {
             MainView(manager: appDelegate.manager)
         }
         .defaultSize(width: 860, height: 560)

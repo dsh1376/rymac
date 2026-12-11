@@ -1,5 +1,5 @@
 name: Bug report
-description: Something in RYKEN Native does not work as expected.
+description: Something in RyMac does not work as expected.
 labels: [bug]
 body:
   - type: markdown
@@ -10,8 +10,8 @@ body:
   - type: input
     id: app_version
     attributes:
-      label: RYKEN Native version
-      description: About RYKEN shows the version.
+      label: RyMac version
+      description: About RyMac shows the version.
       placeholder: "1.0"
     validations:
       required: true

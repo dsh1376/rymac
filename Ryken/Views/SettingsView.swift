@@ -21,7 +21,7 @@ struct SettingsView: View {
                 .onChange(of: language) { _, new in new.save() }
                 if language != AppLanguage.atLaunch {
                     HStack {
-                        Text("重新启动 RYKEN 后生效").foregroundStyle(.secondary)
+                        Text("重新启动 RyMac 后生效").foregroundStyle(.secondary)
                         Spacer()
                         Button("立即重新启动") { AppLanguage.relaunch() }
                     }
@@ -35,7 +35,7 @@ struct SettingsView: View {
     }
 }
 
-/// Interface language for RYKEN only. Stored as `AppleLanguages` in the app's own
+/// Interface language for RyMac only. Stored as `AppleLanguages` in the app's own
 /// defaults, the key macOS reads at launch; `.system` removes it to follow macOS.
 enum AppLanguage: String, CaseIterable, Identifiable {
     case system
@@ -87,7 +87,7 @@ enum AppLanguage: String, CaseIterable, Identifiable {
         } catch {
             let alert = NSAlert(error: error)
             alert.messageText = String(localized: "无法自动重新启动")
-            alert.informativeText = String(localized: "请手动退出 RYKEN 后再打开。")
+            alert.informativeText = String(localized: "请手动退出 RyMac 后再打开。")
             alert.runModal()
             return
         }

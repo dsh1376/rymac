@@ -48,7 +48,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		A10000000000000000000301 /* RYKEN.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = RYKEN.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A10000000000000000000301 /* RyMac.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = RyMac.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		B10000000000000000000301 /* RykenQuickLook.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = RykenQuickLook.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -309,13 +309,13 @@
 				ENABLE_HARDENED_RUNTIME = NO;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Ryken/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = RYKEN;
+				INFOPLIST_KEY_CFBundleDisplayName = RyMac;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = local.ryken.native;
 				PRODUCT_MODULE_NAME = Ryken;
-				PRODUCT_NAME = RYKEN;
+				PRODUCT_NAME = RyMac;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 			};
 			name = Debug;
@@ -333,13 +333,13 @@
 				ENABLE_HARDENED_RUNTIME = NO;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Ryken/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = RYKEN;
+				INFOPLIST_KEY_CFBundleDisplayName = RyMac;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = local.ryken.native;
 				PRODUCT_MODULE_NAME = Ryken;
-				PRODUCT_NAME = RYKEN;
+				PRODUCT_NAME = RyMac;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 			};
 			name = Release;
@@ -354,7 +354,7 @@
 				ENABLE_HARDENED_RUNTIME = NO;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = RykenQuickLook/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "RYKEN Quick Look";
+				INFOPLIST_KEY_CFBundleDisplayName = "RyMac Quick Look";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
@@ -377,7 +377,7 @@
 				ENABLE_HARDENED_RUNTIME = NO;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = RykenQuickLook/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "RYKEN Quick Look";
+				INFOPLIST_KEY_CFBundleDisplayName = "RyMac Quick Look";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",

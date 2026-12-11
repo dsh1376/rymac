@@ -34,7 +34,7 @@ private struct Waiting: View {
             Text("用 USB 连接测试仪，插入后自动连接。")
         }
         .frame(minWidth: 760, minHeight: 520)
-        .navigationTitle("RYKEN")
+        .navigationTitle("RyMac")
     }
 }
 

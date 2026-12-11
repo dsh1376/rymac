@@ -1,4 +1,4 @@
-# Contributing to RYKEN Native
+# Contributing to RyMac
 
 ## Setup
 
@@ -27,7 +27,7 @@ make package    # universal Release app and DMG in build/
 To start the app in one language without changing the system language:
 
 ```sh
-open -n "build/RYKEN Native.app" --args -AppleLanguages '(en)'
+open -n "build/RyMac.app" --args -AppleLanguages '(en)'
 ```
 
 ## Code style

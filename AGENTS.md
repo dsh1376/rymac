@@ -1,10 +1,10 @@
-# Agent Guide for RYKEN Native
+# Agent Guide for RyMac
 
 This file is the shared instruction set for AI agents (Claude Code, Codex and others) that work on this repository. `CLAUDE.md` imports it. Put machine-specific or personal overrides in `AGENTS.local.md` or `CLAUDE.local.md`; both are gitignored.
 
 ## Project
 
-RYKEN Native is a SwiftUI macOS app for the RK-X3 USB power tester: live readings, recording, charts, PD and UFCS protocol capture, file import and export, and firmware update. It talks to real hardware over USB HID, so safety rules for the device matter more than speed.
+RyMac is a SwiftUI macOS app for the RK-X3 USB power tester: live readings, recording, charts, PD and UFCS protocol capture, file import and export, and firmware update. It talks to real hardware over USB HID, so safety rules for the device matter more than speed.
 
 | Path | Contents |
 | --- | --- |
@@ -36,7 +36,7 @@ Use Xcode 27.2. Build into a scratch `-derivedDataPath` when another build may b
 
 ## Hardware safety (mandatory)
 
-- Only one process can hold a tester. Before you launch any build that connects, run `pgrep -lx RYKEN`. If RYKEN is running, ask the user to quit it; do not kill it.
+- Only one process can hold a tester. Before you launch any build that connects, run `pgrep -lx 'RyMac|RYKEN'`. If RyMac or another RYKEN build is running, ask the user to quit it; do not kill it.
 - End every session cleanly so the app sends `AA 05 01` (`DeviceSession.close()`): quit the app normally or use **Disconnect**. Never leave a test build connected, and never kill it with a signal while it holds the device.
 - Never flash firmware or send `AA 04 01` (enter update mode) without the user's explicit approval for that run. The flash path in `RykenFirmware` has not been verified on hardware.
 - Ask before any step that needs the user to plug, unplug, or power-cycle the tester.

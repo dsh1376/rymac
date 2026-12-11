@@ -1,4 +1,4 @@
-# RYKEN 原生 macOS 版：架构方案
+# RyMac（RYKEN 原生 macOS 版）：架构方案
 
 状态：草案，2026-12-10。参照实现：`ryken-mac/`（Tauri 移植，保留作对照，不再加功能）。
 
@@ -37,7 +37,7 @@ RykenKit
 ├── RykenCapture    后台消费会话事件：记录器、LOD、协议抓包      锁 + 快照
 ├── RykenChart      视口、刻度、分道、LOD 折线、选区统计        纯函数
 └── RykenFirmware   U 盘升级（/Volumes/RKX3IAP）               async
-RYKEN.app (SwiftUI)
+RyMac.app (SwiftUI)
 ├── 主窗口                    设备侧栏 + 设备详情（实时数据 / PD / UFCS）
 ├── 设备窗口（可选，每台一个）  同设备详情
 ├── 文件窗口（DocumentGroup） 打开 .rdb/.rpd/.rud/.bin，离线分析（只读）

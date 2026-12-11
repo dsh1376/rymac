@@ -477,12 +477,12 @@
         }
       }
     },
-    "RYKEN": {
+    "RyMac": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "RYKEN"
+            "value": "RyMac"
           }
         }
       }
@@ -1235,12 +1235,12 @@
         }
       }
     },
-    "打开 RYKEN": {
+    "打开 RyMac": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Open RYKEN"
+            "value": "Open RyMac"
           }
         }
       }
@@ -2163,12 +2163,12 @@
         }
       }
     },
-    "请手动退出 RYKEN 后再打开。": {
+    "请手动退出 RyMac 后再打开。": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quit RYKEN, then open it again."
+            "value": "Quit RyMac, then open it again."
           }
         }
       }
@@ -2339,12 +2339,12 @@
         }
       }
     },
-    "重新启动 RYKEN 后生效": {
+    "重新启动 RyMac 后生效": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Takes effect after RYKEN relaunches"
+            "value": "Takes effect after RyMac relaunches"
           }
         }
       }

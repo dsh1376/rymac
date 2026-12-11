@@ -1,6 +1,6 @@
 # Security Policy
 
-RYKEN Native is a local macOS app. It opens files from other people, talks to a USB tester over HID, and can write firmware to a USB volume. We treat file parsing, the firmware update path, and release integrity as security-sensitive.
+RyMac is a local macOS app. It opens files from other people, talks to a USB tester over HID, and can write firmware to a USB volume. We treat file parsing, the firmware update path, and release integrity as security-sensitive.
 
 ## Reporting a vulnerability
 
@@ -11,7 +11,7 @@ Report suspected security issues privately. Do not open a public issue for an un
 
 Include as much of the following as you can:
 
-- RYKEN Native version (About RYKEN) and how you installed it
+- RyMac version (About RyMac) and how you installed it
 - macOS version and Mac model
 - Tester model, hardware revision, and firmware version, if a device is involved
 - The file, command, or steps that reproduce the issue, or a proof of concept
@@ -37,7 +37,7 @@ Security fixes are made for the latest release and the `main` branch only.
 | Protocol decoding | PD and UFCS message bytes captured from a charger | A malformed or unknown message decodes to no result and is shown as "Cannot decode". |
 | USB HID | Frames from the tester | The app opens only devices with the RK-X3 vendor and product IDs (`2E3C:AF03`) and checks each frame's command byte and length before it decodes the frame. |
 | Firmware update | Writes `RKX3.bin` to a mounted volume | The updater picks any volume in `/Volumes` whose name contains `RKX3IAP` and deletes the `.bin` files in that volume's root before it writes. It does not check the volume's identity beyond its name. It runs only after the user selects a file, accepts the risk warning, and clicks **Start Update**. |
-| Device lock | A lock file in the user's temporary directory | An exclusive `flock` keeps two RYKEN processes from using one tester. The file is created with mode `0644` and holds no data. |
+| Device lock | A lock file in the user's temporary directory | An exclusive `flock` keeps two processes, RyMac or other RYKEN builds, from using one tester. The file is created with mode `0644` and holds no data. |
 | Network | None | The app makes no network connections and has no automatic update. |
 | Distribution | DMG from GitHub Releases | Builds are ad hoc signed and not notarized. Each release publishes `SHA256SUMS.txt`; compare the DMG's checksum before you open it. |
 
