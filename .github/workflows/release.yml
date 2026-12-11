@@ -40,7 +40,19 @@ jobs:
         run: (cd build && shasum -a 256 -- *.dmg > SHA256SUMS.txt)
       # Artifact attestations need a public repository on GitHub Free and Pro.
       - name: Attest build provenance
+        id: attest
         if: ${{ !github.event.repository.private }}
+        continue-on-error: true
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: build/*.dmg
+      # Give the transparency log time to recover from a transient error.
+      # A failed retry blocks publication.
+      - name: Wait before retrying attestation
+        if: steps.attest.outcome == 'failure'
+        run: sleep 30
+      - name: Retry build provenance attestation
+        if: steps.attest.outcome == 'failure'
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: build/*.dmg
