@@ -33,7 +33,7 @@ RykenKit
 ├── RykenDevice     IOKit HID 传输、设备会话、设备锁、多设备管理  actor
 ├── RykenData       采样存储、累计量、ed、统计、触发停止、LOD   纯数据
 ├── RykenFiles      .rdb/.rpd/.rud/.bin/CSV 读写               纯函数
-├── RykenAnalyzer   PD、UFCS 报文解码                          纯函数
+├── RykenAnalyzer   PD、UFCS 报文解码，能力与协商汇总            纯函数
 ├── RykenCapture    后台消费会话事件：记录器、LOD、协议抓包      锁 + 快照
 ├── RykenChart      视口、刻度、分道、LOD 折线、选区统计        纯函数
 └── RykenFirmware   U 盘升级（/Volumes/RKX3IAP）               async
@@ -43,7 +43,7 @@ RYKEN.app (SwiftUI)
 ├── 文件窗口（DocumentGroup） 打开 .rdb/.rpd/.rud/.bin，离线分析（只读）
 ├── 固件更新窗口              U 盘模式升级，需勾选风险确认
 ├── MenuBarExtra              所有设备的 V/A/W 与记录进度
-└── Settings                  插入时自动连接、菜单栏显示
+└── Settings                  插入时自动连接、菜单栏显示、读数样式、界面语言
 RykenQuickLook.appex          .rdb/.rpd/.rud 空格预览（沙盒）
 ```
 
@@ -117,7 +117,7 @@ RykenQuickLook.appex          .rdb/.rpd/.rud 空格预览（沙盒）
 ## 6. 仍依赖外部条件的事项
 
 - 原 Windows 程序导出的 `.rdb/.rpd` 样本（互通的最终确认）。
-- PD/UFCS 真实 0x30 帧（需要 PD 充电头）。
+- UFCS 真实 0x30 帧（需要 UFCS 充电头）。PD 实机抓包已在 2026-12-11 完成（100 W PD 3.0 + PPS 充电头）。
 - 统计口径 `elapsed_time` 与原程序是否一致（需 Windows 版对照）。
 - RK-X3SE IAP（需硬件与抓包）。
 - 公证与分发（需 Developer ID）。

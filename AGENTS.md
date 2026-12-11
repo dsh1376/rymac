@@ -16,7 +16,7 @@ RYKEN Native is a SwiftUI macOS app for the RK-X3 USB power tester: live reading
 | `RykenKit/Sources/RykenData` | Recording, recorder, protocol log, min/max pyramid |
 | `RykenKit/Sources/RykenChart` | Lanes, ticks, viewport, range statistics |
 | `RykenKit/Sources/RykenFiles` | `.rdb`, `.rpd`, `.rud`, `.bin` and CSV formats |
-| `RykenKit/Sources/RykenAnalyzer` | PD and UFCS decoders |
+| `RykenKit/Sources/RykenAnalyzer` | PD and UFCS decoders, and the capability and contract summaries for the side panel |
 | `RykenKit/Sources/RykenFirmware` | USB-disk firmware updater |
 | `RykenKit/Sources/rkprobe` | Command-line probe for the transport |
 | `docs/ARCHITECTURE.md` | Architecture and constraints (Chinese) |

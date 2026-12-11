@@ -26,7 +26,7 @@ struct ProtocolRow: Identifiable {
     var revision: String { pd?.revision ?? "" }
 
     // UFCS columns, as in the original UFCS table.
-    var address: String { ufcs.map { UFCS.deviceDescription($0.header.deviceAddress) } ?? "" }
+    var address: String { ufcs.map { UFCS.localized(UFCS.deviceDescription($0.header.deviceAddress)) } ?? "" }
     var messageNumber: String { ufcs.map { "\($0.header.messageNumber)" } ?? "" }
     var pin: String {
         switch (ufcs?.header.deviceAddress ?? 0) & 7 {

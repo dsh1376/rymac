@@ -110,7 +110,7 @@ struct ProtocolTable: View {
             Table(shown, selection: $selection) {
                 TableColumn("#") { Text("\($0.id + 1)").monospacedDigit() }.width(min: 36, ideal: 48)
                 TableColumn("时间", value: \.time).width(min: 90, ideal: 100)
-                TableColumn("地址", value: \.address).width(min: 70, ideal: 90)
+                TableColumn("地址", value: \.address).width(min: 70, ideal: 110)
                 TableColumn("引脚", value: \.pin).width(min: 40, ideal: 50)
                 TableColumn("消息", value: \.name).width(min: 120, ideal: 170)
                 TableColumn("编号", value: \.messageNumber).width(min: 30, ideal: 36)
