@@ -66,7 +66,8 @@ struct ProtocolTable: View {
                             }
                         }
                         .onChange(of: rows.count) { _, _ in
-                            if follow, selectedRow == nil, let last = shown.last { proxy.scrollTo(last.id, anchor: .bottom) }
+                            // .bottom centers the row horizontally and scrolls the cells away from the header.
+                            if follow, selectedRow == nil, let last = shown.last { proxy.scrollTo(last.id, anchor: .bottomLeading) }
                         }
                 }
             }
