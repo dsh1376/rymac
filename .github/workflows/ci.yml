@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Package tests
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select Xcode
+        run: .github/scripts/select-xcode.sh
+      - name: Run RykenKit tests
+        run: swift test --package-path RykenKit
+
+  build:
+    name: Build app
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select Xcode
+        run: .github/scripts/select-xcode.sh
+      - name: Build universal Release app and DMG
+        run: ./package.sh
+      - name: Verify app
+        run: |
+          app="build/RYKEN Native.app"
+          codesign --verify --deep --strict "$app"
+          lipo -archs "$app/Contents/MacOS/RYKEN"
+          test -d "$app/Contents/PlugIns/RykenQuickLook.appex"
+          test -d "$app/Contents/Resources/en.lproj"
+      - name: Upload build log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: xcodebuild-log
+          path: build/xcodebuild.log
+          if-no-files-found: ignore
+      - name: Upload DMG
+        uses: actions/upload-artifact@v4
+        with:
+          name: RYKEN-Native-macOS
+          path: build/*.dmg
+          if-no-files-found: error
+          retention-days: 14

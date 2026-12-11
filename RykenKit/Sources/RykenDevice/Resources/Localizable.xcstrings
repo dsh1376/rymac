@@ -1,0 +1,96 @@
+{
+  "sourceLanguage": "zh-Hans",
+  "strings": {
+    "创建锁文件失败: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cannot create the lock file: %@"
+          }
+        }
+      }
+    },
+    "发送数据失败 (IOReturn %@)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Failed to send data (IOReturn %@)"
+          }
+        }
+      }
+    },
+    "无法打开设备 (IOReturn %@)": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cannot open the tester (IOReturn %@)"
+          }
+        }
+      }
+    },
+    "未找到 USB 设备 %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "USB device %@ not found"
+          }
+        }
+      }
+    },
+    "设备未响应握手": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The tester did not answer the handshake"
+          }
+        }
+      }
+    },
+    "设备未确认命令": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The tester did not acknowledge the command"
+          }
+        }
+      }
+    },
+    "设备未连接": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tester not connected"
+          }
+        }
+      }
+    },
+    "设备正被其他主机使用": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The tester is in use by another host"
+          }
+        }
+      }
+    },
+    "设备被其他进程占用": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The tester is in use by another process"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

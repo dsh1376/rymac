@@ -1,0 +1,36 @@
+{
+  "sourceLanguage": "zh-Hans",
+  "strings": {
+    "JSON 解析失败: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "JSON parsing failed: %@"
+          }
+        }
+      }
+    },
+    "文件类型不符: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wrong file type: %@"
+          }
+        }
+      }
+    },
+    "解码失败（非 UTF-8 文本）": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Decoding failed (not UTF-8 text)"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

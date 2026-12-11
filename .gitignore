@@ -1,0 +1,55 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+Icon?
+
+# Build output (package.sh writes the app, DMG, log and DerivedData here)
+/build/
+DerivedData/
+*.dmg
+*.xcarchive
+*.ipa
+*.dSYM
+*.dSYM.zip
+
+# Swift Package Manager
+.build/
+.swiftpm/
+Package.resolved
+RykenKit/Packages/
+
+# Xcode user state
+xcuserdata/
+*.xcuserstate
+*.xcscmblueprint
+*.xccheckout
+*.moved-aside
+*.hmap
+Ryken.xcodeproj/project.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist
+.swiftpm/xcode/
+
+# Profiling and test results
+*.trace
+*.xcresult
+
+# Editors and tools
+.vscode/
+.idea/
+*.swp
+*~
+.claude/settings.local.json
+
+# Local secrets and signing material
+.env
+.env.*
+*.p12
+*.cer
+*.mobileprovision
+*.provisionprofile
+
+# Inputs for tools/analyzer-golden that come from the original frontend
+tools/analyzer-golden/pd.js
+tools/analyzer-golden/notes.js
+tools/analyzer-golden/ufcs.js

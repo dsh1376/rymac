@@ -1,0 +1,380 @@
+{
+  "sourceLanguage": "zh-Hans",
+  "strings": {
+    "CRC异常导致关闭输出": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Output off after CRC error"
+          }
+        }
+      }
+    },
+    "Cable信息长度应为8字节": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cable information must be 8 bytes"
+          }
+        }
+      }
+    },
+    "Device信息长度应为8字节": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Device information must be 8 bytes"
+          }
+        }
+      }
+    },
+    "Error信息长度应为4字节": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Error information must be 4 bytes"
+          }
+        }
+      }
+    },
+    "Refuse信息长度应为4字节": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refuse information must be 4 bytes"
+          }
+        }
+      }
+    },
+    "Request数据长度应为8字节": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Request data must be 8 bytes"
+          }
+        }
+      }
+    },
+    "Sink信息长度应为8字节": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sink information must be 8 bytes"
+          }
+        }
+      }
+    },
+    "Source信息长度应为8字节": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Source information must be 8 bytes"
+          }
+        }
+      }
+    },
+    "USB接口OTP": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "USB port OTP"
+          }
+        }
+      }
+    },
+    "Watchdog配置长度应为2字节": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Watchdog configuration must be 2 bytes"
+          }
+        }
+      }
+    },
+    "不支持的命令或数据": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unsupported command or data"
+          }
+        }
+      }
+    },
+    "供电设备": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Source"
+          }
+        }
+      }
+    },
+    "保留": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reserved"
+          }
+        }
+      }
+    },
+    "充电设备": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sink"
+          }
+        }
+      }
+    },
+    "充电设备请求的输出电压、电流或功率超出范围": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Requested output voltage, current or power out of range"
+          }
+        }
+      }
+    },
+    "其它原因": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other reason"
+          }
+        }
+      }
+    },
+    "厂家自定义消息": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vendor message"
+          }
+        }
+      }
+    },
+    "控制消息": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Control message"
+          }
+        }
+      }
+    },
+    "数据消息": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data message"
+          }
+        }
+      }
+    },
+    "无法识别的命令或数据": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unrecognized command or data"
+          }
+        }
+      }
+    },
+    "未知原因": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unknown reason"
+          }
+        }
+      }
+    },
+    "未知命令": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unknown command"
+          }
+        }
+      }
+    },
+    "漏电流超标": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leakage current too high"
+          }
+        }
+      }
+    },
+    "看门狗溢出": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Watchdog timeout"
+          }
+        }
+      }
+    },
+    "线缆电子标签": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cable e-marker"
+          }
+        }
+      }
+    },
+    "设备内部/电池OTP": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Internal/battery OTP"
+          }
+        }
+      }
+    },
+    "设备忙，暂无响应": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Device busy, no response"
+          }
+        }
+      }
+    },
+    "输入OVP": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Input OVP"
+          }
+        }
+      }
+    },
+    "输入WP": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Input WP"
+          }
+        }
+      }
+    },
+    "输入掉电": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Input power loss"
+          }
+        }
+      }
+    },
+    "输出OCP": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Output OCP"
+          }
+        }
+      }
+    },
+    "输出OVP": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Output OVP"
+          }
+        }
+      }
+    },
+    "输出SCP": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Output SCP"
+          }
+        }
+      }
+    },
+    "输出UVP": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Output UVP"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

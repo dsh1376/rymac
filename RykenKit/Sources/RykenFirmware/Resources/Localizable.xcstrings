@@ -1,0 +1,62 @@
+{
+  "sourceLanguage": "zh-Hans",
+  "strings": {
+    "写入固件失败: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Writing firmware failed: %@"
+          }
+        }
+      }
+    },
+    "固件已写入，但设备 90 秒内未重启。请检查设备状态。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The firmware was written, but the tester did not restart within 90 seconds. Check the tester."
+          }
+        }
+      }
+    },
+    "固件数据为空": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The firmware data is empty"
+          }
+        }
+      }
+    },
+    "文件大小不匹配: 期望 %lld，实际 %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "File size mismatch: expected %1$lld, got %2$lld"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "new",
+            "value": "文件大小不匹配: 期望 %1$lld，实际 %2$lld"
+          }
+        }
+      }
+    },
+    "未找到 RKX3IAP 盘。请按住返回键重新上电，进入 U 盘模式后重试。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RKX3IAP disk not found. Hold the Back button while powering on the tester to enter USB disk mode, then try again."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}
