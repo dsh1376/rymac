@@ -141,9 +141,9 @@ GitHub Actions 运行以下工作流。所有 Action 都按提交 SHA 固定版�
 | [CI](.github/workflows/ci.yml) | 推送到 `main`、拉取请求、手动 | 在 `xcode-27` 运行器上运行 RykenKit 测试，构建通用应用和 DMG，检查签名、架构、快速查看扩展和英文资源，并把 DMG 上传为工作流产物。只改文档或仓库设置时跳过。 |
 | [Lint](.github/workflows/lint.yml) | 推送到 `main`、拉取请求、手动 | 用 `scripts/check_localization.py` 检查字符串目录，用 actionlint 检查工作流。 |
 | [Secrets](.github/workflows/secrets.yml) | 推送到 `main`、拉取请求、手动 | 用 gitleaks 扫描完整历史。 |
-| [Release](.github/workflows/release.yml) | 标签 `v*` | 运行检查，构建 DMG，确认标签与应用版本一致，并发布附带 DMG 和 `SHA256SUMS.txt` 的 GitHub Release。公开仓库还会生成构建来源证明。 |
+| [Release](.github/workflows/release.yml) | 标签 `v*` | 运行检查，构建 DMG，确认标签与应用版本一致，并发布附带 DMG 和 `SHA256SUMS.txt` 的 GitHub Release。发布说明取自 `CHANGELOG.md` 中对应版本的小节。公开仓库还会生成构建来源证明。 |
 
-发布新版本时，先在 Xcode 项目中设置 `MARKETING_VERSION`，再推送对应标签，例如 `git tag v1.0.0 && git push origin v1.0.0`。
+发布新版本时，先在 Xcode 项目中设置 `MARKETING_VERSION`，在 `CHANGELOG.md` 中添加 `## <版本号>` 小节，再推送对应标签，例如 `git tag v1.0.0 && git push origin v1.0.0`。
 
 </details>
 

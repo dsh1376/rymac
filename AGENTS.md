@@ -71,4 +71,4 @@ Use Xcode 27.2. Build into a scratch `-derivedDataPath` when another build may b
 - Update or delete each comment and doc that a change makes false, including `README.md`, `README.zh-CN.md` and `docs/`.
 - Never commit build output, traces, `.DS_Store`, signing material, or secrets. `build/` is ignored.
 - Before you finish, reread the full diff and remove debug prints and temporary code.
-- Releases: set `MARKETING_VERSION`, then push a matching `v*` tag. Never move or delete a published tag.
+- Releases: set `MARKETING_VERSION`, add a `## <version>` section to `CHANGELOG.md` (it becomes the release notes), then push a matching `v*` tag. Never move or delete a published tag.

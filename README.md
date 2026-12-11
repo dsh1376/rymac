@@ -139,9 +139,9 @@ GitHub Actions run these workflows. All actions are pinned to commit SHAs, and D
 | [CI](.github/workflows/ci.yml) | Push to `main`, pull requests, manual | On the `xcode-27` runner: runs the RykenKit tests, builds the universal app and DMG, verifies the signature, architectures, Quick Look extension, and English resources, and uploads the DMG as a workflow artifact. Skips changes that touch only documentation or repository settings. |
 | [Lint](.github/workflows/lint.yml) | Push to `main`, pull requests, manual | Checks the String Catalogs with `scripts/check_localization.py` and the workflows with actionlint. |
 | [Secrets](.github/workflows/secrets.yml) | Push to `main`, pull requests, manual | Scans the full history with gitleaks. |
-| [Release](.github/workflows/release.yml) | Tag `v*` | Runs the checks, builds the DMG, checks that the tag matches the app version, and publishes a GitHub release with the DMG and `SHA256SUMS.txt`. In a public repository it also attests build provenance. |
+| [Release](.github/workflows/release.yml) | Tag `v*` | Runs the checks, builds the DMG, checks that the tag matches the app version, and publishes a GitHub release with the DMG and `SHA256SUMS.txt`. The release notes are the version's section of `CHANGELOG.md`. In a public repository it also attests build provenance. |
 
-To publish a release, set `MARKETING_VERSION` in the Xcode project, then push a matching tag, for example `git tag v1.0.0 && git push origin v1.0.0`.
+To publish a release, set `MARKETING_VERSION` in the Xcode project, add a `## <version>` section to `CHANGELOG.md`, then push a matching tag, for example `git tag v1.0.0 && git push origin v1.0.0`.
 
 </details>
 
