@@ -82,7 +82,7 @@ A tester captures PD or UFCS, not both at once. The capture page lists the messa
 
 ## Languages
 
-The interface is available in English and Simplified Chinese, and follows the macOS language order. To choose a language for RYKEN only, open System Settings > General > Language & Region > Applications.
+The interface is available in English and Simplified Chinese, and follows the macOS language order by default. To choose a language for RYKEN only, open RYKEN Settings and set **Language**, then click **Relaunch Now**. The setting is the same as the one in System Settings > General > Language & Region > Applications. Finder Quick Look previews always follow macOS.
 
 File contents do not change with the language: CSV headers, file names, and decoded protocol fields in exported files are the same in both languages.
 

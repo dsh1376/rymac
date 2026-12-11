@@ -1435,6 +1435,16 @@
         }
       }
     },
+    "无法自动重新启动": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't Relaunch Automatically"
+          }
+        }
+      }
+    },
     "无法解析": {
       "localizations": {
         "en": {
@@ -1861,6 +1871,16 @@
         }
       }
     },
+    "立即重新启动": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Relaunch Now"
+          }
+        }
+      }
+    },
     "等待 RK-X3": {
       "localizations": {
         "en": {
@@ -2133,6 +2153,26 @@
         }
       }
     },
+    "语言": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Language"
+          }
+        }
+      }
+    },
+    "请手动退出 RYKEN 后再打开。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quit RYKEN, then open it again."
+          }
+        }
+      }
+    },
     "请求": {
       "localizations": {
         "en": {
@@ -2159,6 +2199,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Follow latest"
+          }
+        }
+      }
+    },
+    "跟随系统": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "System Default"
           }
         }
       }
@@ -2285,6 +2335,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sampling rate"
+          }
+        }
+      }
+    },
+    "重新启动 RYKEN 后生效": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Takes effect after RYKEN relaunches"
           }
         }
       }
