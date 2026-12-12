@@ -26,9 +26,12 @@ public struct RangeStats: Equatable, Sendable {
         guard let first = range.first, let last = range.last else { return nil }
         var values: [Channel: Values] = [:]
         for c in channels {
+            // Look up each stored column once. Temperature and energy share
+            // still need ChartData's per-point conversion.
+            let column = data.recording.columns[c]
             var lo = Float.infinity, hi = -Float.infinity, sum = 0.0, n = 0
             for i in range {
-                let v = data.value(c, at: i)
+                let v = column?[i] ?? data.value(c, at: i)
                 if v.isNaN { continue }
                 lo = min(lo, v); hi = max(hi, v); sum += Double(v); n += 1
             }
