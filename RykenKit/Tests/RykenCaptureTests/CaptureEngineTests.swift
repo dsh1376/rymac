@@ -114,6 +114,21 @@ func frames(count: Int, v: Float = 5, i: Float = 1) -> [DeviceEvent] {
         #expect(engine.snapshot().recording?.framesRead == 30)
     }
 
+    @Test func liveTotalsIncludeFramesInTheOpenBin() async throws {
+        let engine = await run([
+            .reading(reading(5, 1), uptimeNanoseconds: 1_000_000_000),
+            .reading(reading(5, 1), uptimeNanoseconds: 1_500_000_000),
+        ], intervalMs: 1000)
+        let status = try #require(engine.snapshot().recording)
+        #expect(status.pointCount == 0)
+        #expect(status.charge == Float(0.5 / 3600))
+        #expect(status.energy == Float(2.5 / 3600))
+
+        let recording = try #require(engine.stopRecording())
+        #expect(recording.values(.charge) == [status.charge])
+        #expect(recording.values(.energy) == [status.energy])
+    }
+
     @Test func stopReturnsRecordingWithLastBin() async {
         let engine = await run(frames(count: 30)) // 0…232 ms: bins 0, 100 complete, 200 partial
         let status = engine.snapshot().recording

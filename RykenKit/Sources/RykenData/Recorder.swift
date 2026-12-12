@@ -37,8 +37,9 @@ public struct Recorder: Sendable {
     private var binStart: Int64?
     private var acc = Accumulator()
     private var lastFrameMs: Int64?
-    private var charge: Double = 0
-    private var energy: Double = 0
+    /// Ah and Wh through the latest frame, including the open bin.
+    package private(set) var charge: Double = 0
+    package private(set) var energy: Double = 0
     private var conditionSinceMs: Int64?
 
     /// Largest gap between frames that counts toward charge and energy.

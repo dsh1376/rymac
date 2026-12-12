@@ -29,7 +29,7 @@ public final class CaptureEngine: @unchecked Sendable {
         public var elapsedMs: Int64
         public var framesRead: Int64
         public var intervalMs: Int
-        /// Ah and Wh at the last point.
+        /// Ah and Wh through the latest frame.
         public var charge: Float
         public var energy: Float
         /// The auto-stop condition held; the recorder takes no more frames.
@@ -309,11 +309,10 @@ public final class CaptureEngine: @unchecked Sendable {
     static func updateRecordingStatus(_ s: inout State) {
         guard let recorder = s.recording?.recorder else { return }
         let rec = recorder.recording
-        let last = rec.isEmpty ? nil : rec[rec.count - 1]
-        let status = RecordingStatus(pointCount: rec.count, lastPointMs: last?.timeMs ?? 0,
+        let status = RecordingStatus(pointCount: rec.count, lastPointMs: rec.time.last ?? 0,
                                      wallClockStart: rec.timeStyle == .wallClock ? rec.startDate : nil,
                                      elapsedMs: rec.elapsedMs, framesRead: rec.framesRead,
-                                     intervalMs: rec.intervalMs, charge: last?.charge ?? 0, energy: last?.energy ?? 0,
+                                     intervalMs: rec.intervalMs, charge: Float(recorder.charge), energy: Float(recorder.energy),
                                      autoStopped: recorder.stopped)
         if s.snapshot.recording?.pointCount != status.pointCount { s.snapshot.version += 1 }
         s.snapshot.recording = status
