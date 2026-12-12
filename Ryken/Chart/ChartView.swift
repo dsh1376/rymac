@@ -51,6 +51,18 @@ struct ChannelPicker: View {
                     .frame(height: Theme.controlHeight)
             }
             Menu {
+                Menu("曲线组合") {
+                    ForEach(Channel.chartPresets, id: \.self) { preset in
+                        Button { selected = preset } label: {
+                            let name = preset.map(\.label).joined(separator: " / ")
+                            if selected == preset {
+                                Label(name, systemImage: "checkmark")
+                            } else {
+                                Text(name)
+                            }
+                        }
+                    }
+                }
                 ForEach(Channel.groups, id: \.0) { group in
                     Section(group.0) {
                         ForEach(group.1, id: \.self) { c in

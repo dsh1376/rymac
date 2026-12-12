@@ -1535,6 +1535,16 @@
         }
       }
     },
+    "曲线组合": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chart Presets"
+          }
+        }
+      }
+    },
     "最大": {
       "localizations": {
         "en": {

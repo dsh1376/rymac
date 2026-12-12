@@ -120,6 +120,15 @@ struct StatusDot: View {
 }
 
 extension Channel {
+    /// The default chart followed by the four combinations on the RK-X3.
+    static let chartPresets: [[Channel]] = [
+        [.voltage, .current, .power],
+        [.power],
+        [.current, .power],
+        [.voltage, .current],
+        [.voltage, .power],
+    ]
+
     /// Menu groups for the channel picker.
     static let groups: [(String, [Channel])] = [
         (String(localized: "电源"), [.voltage, .current, .power]),
