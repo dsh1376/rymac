@@ -166,6 +166,14 @@ public struct Recording: Sendable {
     public var byteCountPerPoint: Int { 8 + 2 + 4 * Self.storedChannels.count }
 }
 
+/// Estimated battery capacity in mAh from measured USB energy and conversion efficiency.
+public func estimatedMilliampHours(energyWh: Double, batteryVoltage: Double, efficiencyPercent: Double) -> Double? {
+    guard energyWh.isFinite, energyWh >= 0, batteryVoltage.isFinite, batteryVoltage > 0,
+          efficiencyPercent > 0, efficiencyPercent <= 100 else { return nil }
+    let capacity = energyWh / batteryVoltage * (efficiencyPercent / 100) * 1000
+    return capacity.isFinite ? capacity : nil
+}
+
 /// Energy share in percent with one decimal: `(e - e0) / (eN - e0) * 100`.
 /// Same rules as the original (`sample.rs::energy_distribution`): all zero
 /// when the range is not positive, zero for points below the first energy.

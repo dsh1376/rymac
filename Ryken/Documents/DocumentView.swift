@@ -71,7 +71,10 @@ struct RecordingSummary: View {
             fact("间隔", "\(recording.intervalMs) ms")
             if let last {
                 fact("电量", String(format: "%.4f Ah", last.charge))
-                fact("能量", String(format: "%.4f Wh", last.energy))
+                HStack(alignment: .lastTextBaseline, spacing: 5) {
+                    fact("能量", Fmt.wattHours(last.energy))
+                    BatteryCapacityButton(energy: last.energy)
+                }
             }
         }
     }

@@ -36,6 +36,24 @@ func reading(v: Float = 5, i: Float = 1, temperature: UInt16? = 30) -> Reading {
     }
 }
 
+@Suite struct BatteryCapacityTests {
+    @Test func convertsWattHoursUsingBatteryVoltageAndEfficiency() {
+        #expect(estimatedMilliampHours(energyWh: 3.8, batteryVoltage: 3.8, efficiencyPercent: 90) == 900)
+        #expect(estimatedMilliampHours(energyWh: 20, batteryVoltage: 4, efficiencyPercent: 80) == 4000)
+        #expect(estimatedMilliampHours(energyWh: 0, batteryVoltage: 4, efficiencyPercent: 100) == 0)
+    }
+
+    @Test func invalidInputsProduceNoEstimate() {
+        for invalid in [0.0, -1, .infinity, .nan] {
+            #expect(estimatedMilliampHours(energyWh: 1, batteryVoltage: invalid, efficiencyPercent: 90) == nil)
+            #expect(estimatedMilliampHours(energyWh: 1, batteryVoltage: 3.8, efficiencyPercent: invalid) == nil)
+        }
+        #expect(estimatedMilliampHours(energyWh: 1, batteryVoltage: 3.8, efficiencyPercent: 101) == nil)
+        #expect(estimatedMilliampHours(energyWh: -1, batteryVoltage: 3.8, efficiencyPercent: 90) == nil)
+        #expect(estimatedMilliampHours(energyWh: .nan, batteryVoltage: 3.8, efficiencyPercent: 90) == nil)
+    }
+}
+
 @Suite struct RecorderTests {
     /// Frames every 8 ms (125/s, as the RK-X3 sends) for `seconds`.
     func feed(_ r: inout Recorder, seconds: Int, current: (Int64) -> Float = { _ in 1 }) {

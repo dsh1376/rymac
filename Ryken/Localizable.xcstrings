@@ -579,6 +579,16 @@
         }
       }
     },
+    "mAh = Wh ÷ 电池电压 × 转换效率 × 1000": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mAh = Wh ÷ battery voltage × efficiency × 1000"
+          }
+        }
+      }
+    },
     "Δ电量 %@ Ah": {
       "localizations": {
         "en": {
@@ -635,6 +645,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Meter"
+          }
+        }
+      }
+    },
+    "估算电池容量": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimate Battery Capacity"
           }
         }
       }
@@ -1415,6 +1435,16 @@
         }
       }
     },
+    "无法用当前能量估算容量。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The energy reading cannot be used to estimate capacity."
+          }
+        }
+      }
+    },
     "无法自动重新启动": {
       "localizations": {
         "en": {
@@ -1785,6 +1815,16 @@
         }
       }
     },
+    "电压和效率必须大于零，效率不能超过 100%。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voltage and efficiency must be positive. Efficiency cannot exceed 100%."
+          }
+        }
+      }
+    },
     "电池 %@ · USB %@": {
       "localizations": {
         "en": {
@@ -1797,6 +1837,16 @@
           "stringUnit": {
             "state": "new",
             "value": "电池 %1$@ · USB %2$@"
+          }
+        }
+      }
+    },
+    "电池电压": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Battery voltage"
           }
         }
       }
@@ -2209,6 +2259,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "System Default"
+          }
+        }
+      }
+    },
+    "转换效率": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conversion efficiency"
           }
         }
       }

@@ -569,6 +569,7 @@ private struct SessionBlock: View {
             GridRow {
                 Text("能量").foregroundStyle(.secondary)
                 Text(Fmt.wattHours(energy))
+                BatteryCapacityButton(energy: energy)
             }
         }
         .font(.callout.monospacedDigit())
