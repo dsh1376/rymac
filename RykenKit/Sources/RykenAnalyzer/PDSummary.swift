@@ -24,6 +24,7 @@ extension PD {
         public private(set) var sourceRevision: UInt8?
         public private(set) var contract: Contract?
         private var eprBytes: [UInt8] = []
+        private var eprSize = 0
 
         public init() {}
 
@@ -32,21 +33,12 @@ extension PD {
             let fromSource = m.header.portPowerRole == 1
             switch m.name {
             case "Source_Capabilities" where fromSource:
+                eprBytes = []
                 sourceCapabilities = m.capabilities ?? []
                 sourceRevision = m.header.specRevision
                 contract = nil
             case "EPR_Source_Capabilities" where fromSource:
-                // A chunk carries 26 data bytes, so PDO 7 is split between chunk 0 and chunk 1.
-                // Join the raw chunk data instead of the per-chunk objects to keep every position.
-                guard let ext = m.extendedHeader, ext.chunked, !ext.requestChunk, let data = m.extendedData else { return }
-                if ext.chunkNumber == 0 { eprBytes = [] }
-                eprBytes += data.dropFirst(2).prefix(26)
-                let usable = min(eprBytes.count, Int(ext.dataSize)) / 4 * 4
-                eprSourceCapabilities = stride(from: 0, to: usable, by: 4).map { i in
-                    PowerDataObject(UInt32(eprBytes[i]) | UInt32(eprBytes[i + 1]) << 8 | UInt32(eprBytes[i + 2]) << 16
-                                    | UInt32(eprBytes[i + 3]) << 24)
-                }
-                sourceRevision = m.header.specRevision
+                applyEPRChunk(m)
             case "Sink_Capabilities" where !fromSource:
                 sinkCapabilities = m.capabilities ?? []
             case "Request" where !fromSource:
@@ -63,9 +55,34 @@ extension PD {
             case "PS_RDY" where fromSource: setState(.ready, from: [.accepted])
             case "Reject" where fromSource: setState(.rejected, from: [.requested])
             case "Wait" where fromSource: setState(.waiting, from: [.requested])
-            case "Soft_Reset": contract = nil
+            case "Soft_Reset":
+                eprBytes = []
+                contract = nil
             default: break
             }
+        }
+
+        private mutating func applyEPRChunk(_ m: Message) {
+            guard let ext = m.extendedHeader, ext.chunked, !ext.requestChunk, let data = m.extendedData else { return }
+            // A 26-byte chunk splits PDO 7. Publish only complete sets so a capture
+            // that starts mid-transfer cannot shift the advertised PDO positions.
+            let offset = Int(ext.chunkNumber) * 26
+            if offset == 0 {
+                eprBytes = []
+                eprSize = Int(ext.dataSize)
+            }
+            guard eprSize == Int(ext.dataSize), eprSize.isMultiple(of: 4),
+                  offset == eprBytes.count, offset < eprSize else { return }
+            let length = min(26, eprSize - offset)
+            guard data.count >= 2 + length else { return }
+            eprBytes += data.dropFirst(2).prefix(length)
+            guard eprBytes.count == eprSize else { return }
+            eprSourceCapabilities = stride(from: 0, to: eprSize, by: 4).map { i in
+                PowerDataObject(UInt32(eprBytes[i]) | UInt32(eprBytes[i + 1]) << 8 | UInt32(eprBytes[i + 2]) << 16
+                                | UInt32(eprBytes[i + 3]) << 24)
+            }
+            sourceRevision = m.header.specRevision
+            eprBytes = []
         }
 
         private mutating func setState(_ state: ContractState, from allowed: [ContractState]) {

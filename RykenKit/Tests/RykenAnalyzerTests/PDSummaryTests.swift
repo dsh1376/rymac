@@ -24,6 +24,14 @@ private func request(position: UInt32, operating: Double, max: Double) -> UInt32
     position << 28 | UInt32(operating * 100) << 10 | UInt32(max * 100)
 }
 
+private func eprChunk(_ number: Int, size: Int, bytes: [UInt8]) -> PD.Message {
+    let ext = UInt16(1 << 15) | UInt16(number) << 11 | UInt16(size)
+    var payload = [UInt8(ext & 0xFF), UInt8(ext >> 8)] + bytes
+    while payload.count % 4 != 0 { payload.append(0) }
+    let header = UInt16(17) | 2 << 6 | 1 << 8 | UInt16(payload.count / 4) << 12 | 1 << 15
+    return PD.decode([0xE0, UInt8(header & 0xFF), UInt8(header >> 8)] + payload + [0, 0, 0, 0])!
+}
+
 private let dualRoleAndUSB: UInt32 = 1 << 29 | 1 << 26
 private let eprCapable: UInt32 = 1 << 23
 
@@ -77,13 +85,8 @@ private let eprCapable: UInt32 = 1 << 23
         // at most 26 data bytes, so PDO 7 is split across the chunks.
         let pdos: [UInt32] = [fixed(5, 3, flags: eprCapable), fixed(20, 5), 0, 0, 0, 0, 0x0102_0304, fixed(28, 5)]
         let data = pdos.flatMap { o in [UInt8(o & 0xFF), UInt8(o >> 8 & 0xFF), UInt8(o >> 16 & 0xFF), UInt8(o >> 24)] }
-        for (chunk, part) in [(0, Array(data[0..<26])), (1, Array(data[26...]))] {
-            let ext = UInt16(1 << 15) | UInt16(chunk) << 11 | UInt16(data.count)
-            var payload = [UInt8(ext & 0xFF), UInt8(ext >> 8)] + part
-            while payload.count % 4 != 0 { payload.append(0) }
-            let header = UInt16(17) | 2 << 6 | 1 << 8 | UInt16(payload.count / 4) << 12 | 1 << 15
-            s.apply(PD.decode([0xE0, UInt8(header & 0xFF), UInt8(header >> 8)] + payload + [0, 0, 0, 0])!)
-        }
+        s.apply(eprChunk(0, size: data.count, bytes: Array(data[..<26])))
+        s.apply(eprChunk(1, size: data.count, bytes: Array(data[26...])))
         #expect(s.eprSourceCapabilities.count == 8)
         #expect(PD.Summary.isEmptySlot(s.eprSourceCapabilities[2]))
         #expect(s.eprSourceCapabilities[6] == PD.PowerDataObject(0x0102_0304))
@@ -94,6 +97,31 @@ private let eprCapable: UInt32 = 1 << 23
         #expect(s.contract?.epr == true)
         #expect(s.contract?.index == 7)
         #expect(s.contract?.pdo == PD.PowerDataObject(fixed(28, 5)))
+    }
+
+    @Test func eprCapabilitiesRequireACompleteSequence() {
+        var s = PD.Summary()
+        let first = eprChunk(0, size: 32, bytes: Array(repeating: 0, count: 26))
+        let last = eprChunk(1, size: 32, bytes: [0, 0, 0xF4, 0xC1, 8, 0]) // 28 V, 5 A
+        s.apply(last)
+        #expect(s.eprSourceCapabilities.isEmpty)
+        #expect(!s.eprCapable)
+
+        s.apply(first)
+        s.apply(eprChunk(1, size: 28, bytes: [0, 0]))
+        s.apply(eprChunk(1, size: 32, bytes: [0, 0]))
+        #expect(s.eprSourceCapabilities.isEmpty)
+        s.apply(first)
+        s.apply(last)
+        #expect(s.eprSourceCapabilities.count == 8)
+        #expect(s.maxPower == 140)
+
+        // Keep the last complete set during a new transfer. A reset breaks the sequence.
+        s.apply(first)
+        #expect(s.maxPower == 140)
+        s.apply(message(type: 13, fromSource: true))
+        s.apply(eprChunk(1, size: 32, bytes: Array(repeating: 0, count: 6)))
+        #expect(s.maxPower == 140)
     }
 
     @Test func softResetClearsContract() {
