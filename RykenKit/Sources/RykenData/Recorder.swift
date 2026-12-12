@@ -61,7 +61,9 @@ public struct Recorder: Sendable {
         recording.framesRead += 1
         recording.elapsedMs = ms
         if let last = lastFrameMs {
-            let hours = Double(min(ms - last, Self.maxIntegrationGapMs)) / 3_600_000
+            let gap = ms - last
+            if gap > Self.maxIntegrationGapMs { resetAutoStopTimer() }
+            let hours = Double(min(gap, Self.maxIntegrationGapMs)) / 3_600_000
             charge += Double(m.current) * hours
             energy += Double(m.power) * hours
         }
@@ -100,10 +102,15 @@ public struct Recorder: Sendable {
         return true
     }
 
+    /// A sampling interruption breaks the run of consecutive low readings.
+    package mutating func resetAutoStopTimer() {
+        conditionSinceMs = nil
+    }
+
     private mutating func checkAutoStop(_ m: Reading, ms: Int64) {
         guard let rule = autoStop else { return }
         let value = rule.quantity == .power ? m.power : m.current
-        guard value <= rule.threshold else { conditionSinceMs = nil; return }
+        guard value <= rule.threshold else { resetAutoStopTimer(); return }
         let since = conditionSinceMs ?? ms
         conditionSinceMs = since
         if ms - since >= Int64(max(rule.seconds, 1)) * 1000 { stopped = true }

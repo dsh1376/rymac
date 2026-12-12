@@ -83,6 +83,17 @@ func reading(v: Float = 5, i: Float = 1, temperature: UInt16? = 30) -> Reading {
         #expect(r.recording.elapsedMs >= 3000 && r.recording.elapsedMs < 3100)
     }
 
+    @Test func longFrameGapBreaksTheLowCurrentStreak() {
+        var r = Recorder(intervalMs: 1000)
+        r.autoStop = AutoStop(quantity: .current, threshold: 1, seconds: 2)
+        r.add(reading(), atMs: 0)
+        r.add(reading(), atMs: 2500)
+        #expect(!r.stopped)
+        r.add(reading(), atMs: 4500)
+        #expect(r.stopped)
+        #expect(r.recording.elapsedMs == 4500)
+    }
+
     @Test func byteLimitHalvesResolutionAndKeepsSpan() {
         var r = Recorder(intervalMs: 10, byteLimit: 54 * 300)
         feed(&r, seconds: 10)

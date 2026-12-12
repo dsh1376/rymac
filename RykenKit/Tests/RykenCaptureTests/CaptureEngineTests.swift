@@ -154,6 +154,20 @@ func frames(count: Int, v: Float = 5, i: Float = 1) -> [DeviceEvent] {
         #expect(engine.snapshot().recording?.autoStopped == true)
     }
 
+    @Test func stallRestartsAutoStopWithoutLosingRecordedFrames() async throws {
+        let rule = AutoStop(quantity: .power, threshold: 5, seconds: 1)
+        func sample(_ ms: UInt64) -> DeviceEvent {
+            .reading(reading(5, 1), uptimeNanoseconds: 1_000_000_000 + ms * 1_000_000)
+        }
+        let engine = await run([sample(0), sample(500), .stalled, sample(1500), sample(2499)], autoStop: rule)
+        #expect(engine.snapshot().recording?.autoStopped == false)
+        await feed([sample(2500)], to: engine)
+        #expect(engine.snapshot().recording?.autoStopped == true)
+        let recording = try #require(engine.stopRecording())
+        #expect(recording.framesRead == 5)
+        #expect(recording.elapsedMs == 2500)
+    }
+
     @Test func pyramidsFollowResolutionHalving() async {
         let engine = CaptureEngine()
         // The limit allows 100 points, so 1600 points force several halvings.

@@ -220,6 +220,7 @@ public final class CaptureEngine: @unchecked Sendable {
             break
         case .stalled:
             s.snapshot.stalled = true
+            s.recording?.recorder.resetAutoStopTimer()
         case .ended(let end):
             s.snapshot.ended = end
         }
