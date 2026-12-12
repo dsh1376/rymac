@@ -27,6 +27,7 @@ private struct PDSummaryContent: View {
     var body: some View {
         if s.sourceCapabilities.isEmpty && s.eprSourceCapabilities.isEmpty && s.sinkCapabilities.isEmpty {
             SummaryEmpty(text: String(localized: "收到 Source_Capabilities 后在这里显示充电器的档位"))
+            if let c = s.contract { contract(c) }
         } else {
             if !s.sourceCapabilities.isEmpty || !s.eprSourceCapabilities.isEmpty {
                 SummarySection(title: String(localized: "支持协议")) {
@@ -90,8 +91,14 @@ private struct PDSummaryContent: View {
             HStack(spacing: 8) {
                 Text(verbatim: c.epr ? "EPR PDO \(c.index + 1)" : "PDO \(c.index + 1)").font(.callout.weight(.semibold))
                 StateBadge(state: c.state)
+                if let power = c.requestedPower {
+                    Spacer(minLength: 0)
+                    Text(watts(power)).font(.headline).monospacedDigit()
+                }
             }
-            if let pdo = c.pdo { Text(requestText(c.request, pdo)).font(.callout).monospacedDigit() }
+            if let pdo = c.pdo, !PD.Summary.isEmptySlot(pdo) {
+                Text(requestText(c.request, pdo)).font(.callout).monospacedDigit()
+            }
             if c.request.capabilityMismatch {
                 Text("设备报告能力不匹配：现有档位满足不了它的需求").font(.caption).foregroundStyle(.orange)
             }
@@ -105,7 +112,7 @@ private struct PDSummaryContent: View {
         case .variable:
             String(localized: "工作 \(amps(r.operatingCurrent)) · 最大 \(amps(r.maxCurrent))")
         case .battery:
-            String(localized: "工作 \(watts(r.batteryOperatingPower)) · 最大 \(watts(r.batteryMaxPower))")
+            String(localized: "最大 \(watts(r.batteryMaxPower))")
         case .pps:
             "\(volts(r.ppsOutputVoltage)) · \(amps(r.ppsOperatingCurrent))"
         case .sprAVS, .eprAVS:
@@ -137,11 +144,15 @@ private struct UFCSSummaryContent: View {
                     }
                 }
             }
-            if let r = s.request {
-                SummarySection(title: String(localized: "当前请求")) {
+        }
+        if let r = s.request {
+            SummarySection(title: String(localized: "当前请求")) {
+                HStack(spacing: 8) {
                     Text("模式 \(Int(r.modeNumber))").font(.callout.weight(.semibold))
-                    Text(verbatim: "\(volts(r.voltage)) · \(amps(r.current))").font(.callout).monospacedDigit()
+                    Spacer(minLength: 0)
+                    Text(watts(r.requestedPower)).font(.headline).monospacedDigit()
                 }
+                Text(verbatim: "\(volts(r.voltage)) · \(amps(r.current))").font(.callout).monospacedDigit()
             }
         }
     }

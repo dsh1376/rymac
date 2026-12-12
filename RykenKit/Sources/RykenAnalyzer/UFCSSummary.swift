@@ -7,6 +7,8 @@ extension UFCS {
             /// Volts and amps.
             public var voltage: Double
             public var current: Double
+            /// Watts requested by the sink.
+            public var requestedPower: Double { voltage * current }
         }
 
         public private(set) var outputModes: [OutputMode] = []

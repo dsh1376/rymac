@@ -12,6 +12,18 @@ extension PD {
             public var index: Int
             public var pdo: PowerDataObject?
             public var state: ContractState
+
+            /// Operating watts requested by the sink. A variable supply only specifies a voltage range.
+            public var requestedPower: Double? {
+                guard let pdo, !Summary.isEmptySlot(pdo) else { return nil }
+                return switch pdo {
+                case .fixed(let f): f.voltage * request.operatingCurrent
+                case .battery: request.batteryOperatingPower
+                case .pps: request.ppsOutputVoltage * request.ppsOperatingCurrent
+                case .sprAVS, .eprAVS: request.avsOutputVoltage * request.avsOperatingCurrent
+                case .variable, .reservedAPDO: nil
+                }
+            }
         }
 
         /// Latest Source_Capabilities from the source.

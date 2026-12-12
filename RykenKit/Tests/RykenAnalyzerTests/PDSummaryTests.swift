@@ -58,12 +58,43 @@ private let eprCapable: UInt32 = 1 << 23
         #expect(s.contract?.state == .requested)
         #expect(s.contract?.index == 1)
         #expect(s.contract?.pdo == PD.PowerDataObject(fixed(9, 3)))
+        #expect(s.contract?.requestedPower == 18)
         s.apply(message(type: 1, fromSource: false)) // GoodCRC is ignored
         s.apply(message(type: 3, fromSource: true))
         #expect(s.contract?.state == .accepted)
         s.apply(message(type: 6, fromSource: true))
         #expect(s.contract?.state == .ready)
         #expect(s.contract?.request.operatingCurrent == 2)
+    }
+
+    @Test func programmableRequestsUseTheRequestedVoltageAndCurrent() {
+        var s = PD.Summary()
+        let sprAVS: UInt32 = 0xE000_0000 | 300 << 10 | 300
+        s.apply(message(type: 1, fromSource: true, objects: [fixed(5, 3), pps(5, 21, 5), sprAVS]))
+        s.apply(message(type: 2, fromSource: false, objects: [2 << 28 | 450 << 9 | 40])) // PPS 9 V, 2 A
+        #expect(s.contract?.requestedPower == 18)
+        s.apply(message(type: 2, fromSource: false, objects: [3 << 28 | 600 << 9 | 50])) // AVS 15 V, 2.5 A
+        #expect(s.contract?.requestedPower == 37.5)
+    }
+
+    @Test func eprRequestCanSupplyItsOwnPDO() {
+        var s = PD.Summary()
+        let eprAVS: UInt32 = 0xD000_0000 | 280 << 17 | 150 << 8 | 140
+        s.apply(message(type: 9, fromSource: false, objects: [8 << 28 | 960 << 9 | 60, eprAVS]))
+        #expect(s.contract?.requestedPower == 72)
+    }
+
+    @Test func requestPowerRequiresAnUnambiguousSupply() {
+        var s = PD.Summary()
+        let battery: UInt32 = 1 << 30 | 240 << 20 | 100 << 10 | 100
+        let variable: UInt32 = 2 << 30 | 240 << 20 | 100 << 10 | 300
+        s.apply(message(type: 1, fromSource: true, objects: [fixed(5, 3), battery, variable, 0, 0xF000_0000]))
+        s.apply(message(type: 2, fromSource: false, objects: [2 << 28 | 60 << 10 | 80]))
+        #expect(s.contract?.requestedPower == 15)
+        for position in UInt32(3)...6 {
+            s.apply(message(type: 2, fromSource: false, objects: [request(position: position, operating: 2, max: 3)]))
+            #expect(s.contract?.requestedPower == nil)
+        }
     }
 
     @Test func rejectAndNewCapabilitiesUpdateContract() {
