@@ -2,6 +2,21 @@
 
 Notable changes to RyMac. The release workflow publishes the section of the tagged version as its release notes.
 
+## 1.0.5
+
+### Removed
+
+- The menu bar readout and its **Show live readings in the menu bar** setting. On macOS 27.3 (26C5047e), drawing the readout made CoreText throw an exception within minutes, and RyMac quit. Close the window to keep a session running, and click the Dock icon to open it again.
+
+### Fixed
+
+- A measurement frame with a NaN or infinite voltage, current, or power is dropped. Before, one such frame made the Ah and Wh totals NaN for the rest of the connection.
+
+### 中文
+
+- 移除菜单栏读数和「在菜单栏显示实时读数」设置。在 macOS 27.3（26C5047e）上，绘制菜单栏读数会使 CoreText 抛出异常，RyMac 几分钟内就会闪退。关闭窗口后会话继续运行，点 Dock 图标可重新打开窗口。
+- 修复：电压、电流或功率为 NaN 或无穷大的测量帧会被丢弃。此前一帧这样的数据会使本次连接剩余时间的 Ah、Wh 统计都变成 NaN。
+
 ## 1.0.4
 
 ### Added
