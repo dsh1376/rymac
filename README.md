@@ -23,8 +23,8 @@
 ## Features
 
 - **Live readings**: instantaneous and average voltage, current, and power, plus D+, D−, CC1, CC2, temperature, and reported phone battery
-- **Recording and charts**: 1 to 100 samples per second, pan and zoom, interval statistics, and auto-stop on low current or power
-- **Protocol capture**: decode USB Power Delivery (PD) and UFCS messages, filter them, and inspect every field. A side panel lists the charger's power levels (PDOs), the protocols they show (PD 3.0, PPS, AVS, EPR), and the current request
+- **Recording and charts**: 1 to 100 samples per second, pan and zoom, interval statistics, RK-X3 chart presets, auto-stop on low current or power, and a battery capacity estimate from the measured energy
+- **Protocol capture**: decode USB Power Delivery (PD) and UFCS messages, filter them, and inspect every field. A side panel lists the charger's power levels (PDOs), the protocols they show (PD 3.0, PPS, AVS, EPR), and the current request with its requested watts
 - **Files**: open and save `.rdb`, `.rpd`, and `.rud` files that work with the original Windows program, import raw `.bin` recordings, and export CSV
 - **Mac-native**: a menu bar readout, a window for each connected tester, and Quick Look previews in Finder
 - **Two readout styles**: Standard and Meter with large colored tiles. Both show a compact MAX, AVG, and NOW summary
@@ -74,6 +74,8 @@ Choose **Standard** or **Meter** in Settings or from the readout's context menu.
 | --- | --- |
 | Explore the chart | The default view shows the entire trace for the current connection. Drag to pan. Scroll or pinch to zoom. Hover for values. Shift-drag for interval statistics. Double-click to return to the entire trace. |
 | Follow live measurements | Use **Follow latest** to keep new data in view. |
+| Choose chart channels | Click a legend item to hide its channel. In the **Channel** menu, toggle channels or choose a combination under **Chart Presets**. |
+| Estimate battery capacity | Click the info button beside the energy value, in the live readings or a saved recording, and enter the battery voltage and conversion efficiency. |
 | Switch pages | **⌘1** opens Live, **⌘2** opens PD, and **⌘3** opens UFCS. |
 | Capture protocol messages | Open PD or UFCS and click **Start capture**. Stop to export a nonempty capture. Filter by message, note, or raw data. Select a row to inspect its fields. PD can hide GoodCRC messages. The capabilities panel on the right shows the charger's PDOs or UFCS modes and marks the requested one; hide it with the panel button. |
 | Open a saved file | Press **⌘O** and select `.rdb`, `.rpd`, `.rud`, or a raw tester recording `.bin`. Open exported CSV files in a spreadsheet or analysis tool. |

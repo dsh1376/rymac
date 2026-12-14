@@ -90,7 +90,7 @@ RykenQuickLook.appex          .rdb/.rpd/.rud 空格预览（沙盒）
 
 移植 U 盘升级流程，并补齐原程序状态码（`FIND_DRIVER`、`RETRYING`、`WAIT_TIMEOUT`、`COPY_FAILED` 等）。只做卷检测与只读检查的测试；真实写入必须先得到用户同意。
 
-`DeviceResources.swift` 管理 RKX3 资源盘：只允许写 `main/color.txt`、`logo/logo.bmp`、`main/chpro.bmp`。`color.txt` 只替换每个键后的 6 位十六进制，其余字节不变；BMP 按原厂布局编码（70 字节头、BI_BITFIELDS 565、小端、自下而上），原厂文件解码再编码逐字节一致。写入先备份原文件，写临时 8.3 文件名、`F_FULLFSYNC`、改名覆盖，再读回比对。
+`DeviceResources.swift` 管理 RKX3 资源盘：只允许写 `main/color.txt`、`logo/logo.bmp`、`main/chpro.bmp`。`color.txt` 只替换每个键后的 6 位十六进制，其余字节不变；BMP 按原厂布局编码（70 字节头、BI_BITFIELDS 565、小端、自下而上），原厂文件解码再编码逐字节一致。写入先备份原文件，写临时 8.3 文件名、`F_FULLFSYNC`、改名覆盖，再读回比对。测试仪不响应推出（eject）命令，推出后会立刻重新提供介质，macOS 随即重新装载；所以「推出资源盘」只卸载（unmount）同一 USB 位置上的全部卷（RKX3 和 RKX3IAP），不发推出。
 
 ### 3.7 V2.01 隐藏命令
 
