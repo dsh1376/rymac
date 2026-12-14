@@ -215,7 +215,8 @@ public actor DeviceSession {
         case 9, 10:
             if toolReplies != nil, toolReplies!.count < 8 { toolReplies!.append(bytes) }
         case FrameCommand.measurement:
-            guard let reading = Reading(report: bytes) else { return }
+            // A NaN or infinite value would stay in the charge and energy sums for the whole session.
+            guard let reading = Reading(report: bytes), reading.power.isFinite else { return }
             lastMeasurementNs = report.uptimeNanoseconds
             stallReported = false
             sink.yield(.reading(reading, uptimeNanoseconds: report.uptimeNanoseconds))

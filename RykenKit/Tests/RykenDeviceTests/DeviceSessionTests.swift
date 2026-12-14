@@ -145,6 +145,19 @@ func collect(_ s: DeviceSession, until stop: @escaping @Sendable (DeviceEvent) -
         await s.close()
     }
 
+    @Test func nonFiniteReadingsAreDropped() async throws {
+        let t = answeringTransport()
+        let s = DeviceSession(transport: t, lock: nil)
+        try await s.connect(date: handshakeDate)
+        t.feed(measurementFrame(voltage: .nan))
+        t.feed(measurementFrame(voltage: .infinity))
+        t.feed(measurementFrame(voltage: 5))
+        let events = await collect(s) { if case .reading = $0 { true } else { false } }
+        let voltages = events.compactMap { if case .reading(let r, _) = $0 { r.voltage } else { nil } }
+        #expect(voltages == [5])
+        await s.close()
+    }
+
     @Test func unplugEndsWithRemoved() async throws {
         let t = answeringTransport()
         let s = DeviceSession(transport: t, lock: nil)
