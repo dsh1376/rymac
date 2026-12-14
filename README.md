@@ -17,7 +17,7 @@
 </div>
 
 <p align="center">
-  <img src="docs/images/live.png" alt="RyMac recording a 20 V USB-C PD charging session" width="900" />
+  <img src="docs/images/live.png" alt="RyMac recording a 9 V USB-C charging session" width="900" />
 </p>
 
 ## Features

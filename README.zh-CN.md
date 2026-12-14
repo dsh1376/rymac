@@ -17,7 +17,7 @@
 </div>
 
 <p align="center">
-  <img src="docs/images/live.png" alt="RyMac 录制一段 20 V USB-C PD 充电过程" width="900" />
+  <img src="docs/images/live.png" alt="RyMac 录制一段 9 V USB-C 充电过程" width="900" />
 </p>
 
 > 截图为英文界面。系统首选语言为中文时，应用显示中文。
