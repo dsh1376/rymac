@@ -2,7 +2,7 @@
 
 Notable changes to RyMac. The release workflow publishes the section of the tagged version as its release notes.
 
-## Unreleased
+## 1.1.0
 
 ### Added
 
@@ -10,6 +10,30 @@ Notable changes to RyMac. The release workflow publishes the section of the tagg
 - **Offline Records** lists and downloads the tester's own offline records over USB with firmware V2.01, without USB-disk mode, and opens the downloaded `.bin`. The firmware's directory reply holds 5 files and more overflow the tester's memory, so the list is read only after you confirm that the `data` folder holds at most 5 files, hidden files included.
 - **eMarker Profiles** reads, backs up, adds, replaces, and restores the up to 5 Simulated eMarker profiles of a V2.01 tester. Every write is read back to confirm it.
 - **Tester Appearance** edits the 8 home-page and large-digit colors, the boot image, and the protocol page background on the tester's RKX3 resource disk. It converts any image to 240 × 240 RGB565 in the stock BMP layout, writes only `main/color.txt`, `logo/logo.bmp`, and `main/chpro.bmp`, backs up each original file on the Mac, and reads every write back. **Eject Disk** unmounts both the RKX3 and RKX3IAP disks: the tester ignores an eject from Finder, and macOS mounts the disk again.
+- An info button beside the energy value in live and saved recordings estimates the battery capacity in mAh from the measured Wh, a battery voltage, and a conversion efficiency (3.8 V and 90 % by default).
+- **Chart Presets** in live and saved charts selects the RK-X3 channel combinations: voltage, current and power; power; current and power; voltage and current; voltage and power.
+- The protocol summary shows the requested watts of the current PD contract and of the UFCS request.
+
+### Changed
+
+- Range statistics read each stored column once, so selections on long recordings update faster.
+
+### Fixed
+
+- The PD summary reports EPR source capabilities only after every chunk arrives. A capture that starts in the middle of a transfer no longer shifts the PDO positions, and a soft reset discards a partial transfer.
+- A break in readings restarts the auto-stop timer, so low readings before and after the break no longer count as one run.
+- Live Ah and Wh totals include the frames after the last recorded point.
+
+Tester Tools and Tester Appearance were checked on an RK-X3 with firmware V2.01. The firmware update path is still not verified on hardware.
+
+### 中文
+
+- 新增「设备工具」窗口：「信息」显示序列号、硬件和固件版本、MCU 唯一 ID、USB 位置和本次连接的链路统计；「离线记录」在 V2.01 固件上不进 U 盘模式即可列出并下载机身离线记录（固件目录回复只容纳 5 个文件，隐藏文件也计入，读取前须确认文件数）；「eMarker 档案」读取、备份、追加、覆盖和恢复最多 5 组模拟 eMarker 档案，每次写入都读回确认。
+- 新增「机身外观」窗口：在 RKX3 资源盘上修改 8 项配色、开机图片和协议页背景，任意图片转换为原厂格式的 240×240 RGB565 BMP；只写 `main/color.txt`、`logo/logo.bmp`、`main/chpro.bmp`，写前备份原文件并读回校验。「推出资源盘」同时卸载 RKX3 和 RKX3IAP 盘，因为测试仪不响应访达的推出命令。
+- 新增：实时和已保存记录的能量旁有信息按钮，可按电池电压和转换效率估算电池容量（mAh）；图表新增「曲线组合」菜单，提供 RK-X3 的通道组合；协议摘要显示当前 PD 合约和 UFCS 请求的请求功率。
+- 变更：区间统计每列只查找一次，长记录上的选区更新更快。
+- 修复：EPR 源能力在所有分块到齐后才显示，抓包从传输中途开始时 PDO 位置不再错位，软复位会丢弃未完成的分块；读数中断后自动停止计时重新开始；实时 Ah、Wh 统计包含最后一个记录点之后的帧。
+- 设备工具和机身外观已在 V2.01 固件的 RK-X3 上验证。固件更新流程仍未在实机上验证。
 
 ## 1.0.3
 
