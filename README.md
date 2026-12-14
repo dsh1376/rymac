@@ -26,7 +26,7 @@
 - **Recording and charts**: 1 to 100 samples per second, pan and zoom, interval statistics, RK-X3 chart presets, auto-stop on low current or power, and a battery capacity estimate from the measured energy
 - **Protocol capture**: decode USB Power Delivery (PD) and UFCS messages, filter them, and inspect every field. A side panel lists the charger's power levels (PDOs), the protocols they show (PD 3.0, PPS, AVS, EPR), and the current request with its requested watts
 - **Files**: open and save `.rdb`, `.rpd`, and `.rud` files that work with the original Windows program, import raw `.bin` recordings, and export CSV
-- **Mac-native**: a menu bar readout, a window for each connected tester, and Quick Look previews in Finder
+- **Mac-native**: a window for each connected tester, and Quick Look previews in Finder
 - **Two readout styles**: Standard and Meter with large colored tiles. Both show a compact MAX, AVG, and NOW summary
 - **Tester tools**: device identity and USB link health, download of the tester's offline records over USB, and Simulated eMarker profile backup and editing (RK-X3 firmware V2.01)
 - **Tester appearance**: edit the tester's 8 screen colors, boot image, and protocol page background on its RKX3 resource disk, with a backup of each original
@@ -82,7 +82,7 @@ Choose **Standard** or **Meter** in Settings or from the readout's context menu.
 | Preview in Finder | Select an `.rdb`, `.rpd`, or `.rud` and press **Space**. macOS must have registered the bundled Quick Look extension. |
 | Inspect the tester | Choose **Tester Tools…** in the device menu. **Info** shows the identity and link counts, **Offline Records** downloads the tester's own records, and **eMarker Profiles** backs up and edits the Simulated eMarker profiles. |
 | Change the tester's colors or boot image | Choose **Tester Appearance…**, then put the tester in USB-disk mode: hold Back while you plug in the data cable. Write the changes, eject the RKX3 disk, and restart the tester. |
-| Keep readings in the menu bar | Enable **Show live readings in the menu bar** in Settings. Close the main window to keep the session running. Use **⌘Q** to quit the app and release the tester. |
+| Keep a session running without a window | Close the window: the session keeps running. Use **⌘Q** to quit the app and release the tester. |
 
 A tester captures PD or UFCS, not both at once. The capture page lists the messages with the voltage and current at each message. RyMac can record while it monitors a protocol.
 

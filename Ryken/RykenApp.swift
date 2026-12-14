@@ -4,7 +4,6 @@ import SwiftUI
 @main
 struct RykenApp: App {
     @NSApplicationDelegateAdaptor private var appDelegate: AppDelegate
-    @AppStorage("showMenuBarExtra") private var showMenuBarExtra = true
 
     var body: some Scene {
         WindowGroup("RyMac", id: "main") {
@@ -23,13 +22,6 @@ struct RykenApp: App {
         DocumentGroup(viewing: RykenDocument.self) { file in
             DocumentView(document: file.document, fileURL: file.fileURL)
         }
-
-        MenuBarExtra(isInserted: $showMenuBarExtra) {
-            MenuBarContent(manager: appDelegate.manager)
-        } label: {
-            MenuBarLabel(manager: appDelegate.manager)
-        }
-        .menuBarExtraStyle(.window)
 
         WindowGroup("设备工具", id: "tools", for: String.self) { $serial in
             if let model = appDelegate.manager.device(serial) {
@@ -76,7 +68,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return .terminateLater
     }
 
-    /// The menu bar item keeps the app useful with no window open.
+    /// Closing the last window keeps sessions and recordings running; ⌘Q quits and releases the testers.
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
 }
 

@@ -20,9 +20,6 @@ final class DeviceManager {
 
     func device(_ id: String?) -> DeviceModel? { devices.first { $0.id == id } }
 
-    /// The device the menu bar shows: the first one online.
-    var primary: DeviceModel? { devices.first { $0.isOnline } }
-
     func start() {
         guard monitor == nil else { return }
         let monitor = TesterMonitor()

@@ -953,16 +953,6 @@
         }
       }
     },
-    "在菜单栏显示实时读数": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Show live readings in the menu bar"
-          }
-        }
-      }
-    },
     "地址": {
       "localizations": {
         "en": {
@@ -1241,26 +1231,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "I understand the risk and accept responsibility for any damage to the tester"
-          }
-        }
-      }
-    },
-    "打开 RyMac": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Open RyMac"
-          }
-        }
-      }
-    },
-    "打开设备窗口": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Open device window"
           }
         }
       }
@@ -1611,16 +1581,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "This Connection"
-          }
-        }
-      }
-    },
-    "未发现设备": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No testers found"
           }
         }
       }
