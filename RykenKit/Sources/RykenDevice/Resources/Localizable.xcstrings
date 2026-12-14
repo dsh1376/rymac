@@ -90,6 +90,96 @@
           }
         }
       }
+    },
+    "此操作需要已连接的 RK-X3 V2.01。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This needs a connected RK-X3 with firmware V2.01."
+          }
+        }
+      }
+    },
+    "设备忙，请等当前操作完成。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The tester is busy. Wait for the current operation to finish."
+          }
+        }
+      }
+    },
+    "设备未及时回复。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The tester did not answer in time."
+          }
+        }
+      }
+    },
+    "数据不完整或校验失败，请改用 RKX3 资源盘。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The data is incomplete or failed its checksum. Use the RKX3 resource disk instead."
+          }
+        }
+      }
+    },
+    "文件名前缀重复，请从 RKX3 资源盘读取。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Another file starts with the same name. Read it from the RKX3 resource disk."
+          }
+        }
+      }
+    },
+    "设备内容已变化，请重新读取。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The tester's contents changed. Read them again."
+          }
+        }
+      }
+    },
+    "档案格式无效，请检查名称和四个数据字。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The profile is not valid. Check the name and the four data words."
+          }
+        }
+      }
+    },
+    "无法确认写入结果，请重新读取档案，避免重复追加。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The write could not be confirmed. Read the profiles again before you retry, so that the profile is not added twice."
+          }
+        }
+      }
+    },
+    "机身离线记录超过 5 个，USB 目录无法完整返回。请在机身删除多余记录，或改用 RKX3 资源盘。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The tester holds more than 5 offline records, and its USB directory cannot list them all. Delete records on the tester, or use the RKX3 resource disk."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

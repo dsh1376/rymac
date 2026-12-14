@@ -2,6 +2,15 @@
 
 Notable changes to RyMac. The release workflow publishes the section of the tagged version as its release notes.
 
+## Unreleased
+
+### Added
+
+- **Tester Tools** window for each tester. **Info** shows the product serial, hardware and firmware versions, MCU unique ID, USB serial and location, and this connection's link counts: measurement frames, protocol messages, checksum errors, malformed reports, and gaps in the firmware's 0–9 report sequence.
+- **Offline Records** lists and downloads the tester's own offline records over USB with firmware V2.01, without USB-disk mode, and opens the downloaded `.bin`. The firmware's directory reply holds 5 files and more overflow the tester's memory, so the list is read only after you confirm that the `data` folder holds at most 5 files, hidden files included.
+- **eMarker Profiles** reads, backs up, adds, replaces, and restores the up to 5 Simulated eMarker profiles of a V2.01 tester. Every write is read back to confirm it.
+- **Tester Appearance** edits the 8 home-page and large-digit colors, the boot image, and the protocol page background on the tester's RKX3 resource disk. It converts any image to 240 × 240 RGB565 in the stock BMP layout, writes only `main/color.txt`, `logo/logo.bmp`, and `main/chpro.bmp`, backs up each original file on the Mac, and reads every write back. **Eject Disk** unmounts both the RKX3 and RKX3IAP disks: the tester ignores an eject from Finder, and macOS mounts the disk again.
+
 ## 1.0.3
 
 ### Added

@@ -31,6 +31,18 @@ struct RykenApp: App {
         }
         .menuBarExtraStyle(.window)
 
+        WindowGroup("设备工具", id: "tools", for: String.self) { $serial in
+            if let model = appDelegate.manager.device(serial) {
+                DeviceToolsView(model: model)
+            } else {
+                ContentUnavailableView("设备已拔出", systemImage: "cable.connector.slash")
+            }
+        }
+
+        Window("机身外观", id: "appearance") {
+            DeviceAppearanceView()
+        }
+
         Window("固件更新", id: "firmware") {
             FirmwareView(manager: appDelegate.manager)
         }
@@ -71,6 +83,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 private struct FirmwareMenuItem: View {
     @Environment(\.openWindow) private var openWindow
     var body: some View {
+        Button("机身外观…") { openWindow(id: "appearance") }
         Button("固件更新…") { openWindow(id: "firmware") }
     }
 }

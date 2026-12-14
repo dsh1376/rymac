@@ -66,6 +66,7 @@ public actor DeviceSession {
     public nonisolated let events: AsyncStream<DeviceEvent>
     public private(set) var identity: DeviceIdentity?
     public private(set) var isSampling = false
+    public private(set) var diagnostics = LinkDiagnostics()
 
     private let transport: any TesterTransport
     private var lock: DeviceLock?
@@ -80,6 +81,9 @@ public actor DeviceSession {
     private var writeFailures = 0
     private var acceptCounts: [UInt8: Int] = [:]
     private var ended = false
+    private var toolReplies: [[UInt8]]?
+    private var transfer: Task<Data, Error>?
+    private var writingProfile = false
 
     /// Takes the device lock and opens the tester. Call `connect()` next.
     public static func open(_ info: TesterInfo) throws(SessionError) -> DeviceSession {
@@ -148,13 +152,16 @@ public actor DeviceSession {
     /// Sends `AA 04 01`. The tester then restarts as a USB disk for a firmware
     /// update, so the session ends with `.removed`.
     public func enterUpgradeMode() throws(SessionError) {
-        guard identity != nil else { throw .notConnected }
+        guard identity != nil, !ended, toolReplies == nil else { throw .notConnected }
         try send(Packets.upgradeMode)
     }
 
     /// Ends the host session (`AA 05 01` if the handshake completed), closes
     /// the device and releases the lock. Safe to call twice.
     public func close() async {
+        // V2.01 waits for a continuation after each full file block.
+        if let transfer { _ = await transfer.result }
+        while writingProfile && !ended { try? await Task.sleep(for: .milliseconds(10)) }
         guard !ended else { return }
         ended = true
         heartbeat?.cancel()
@@ -187,6 +194,7 @@ public actor DeviceSession {
     }
 
     private func send(_ packet: [UInt8]) throws(SessionError) {
+        guard !ended else { throw .notConnected }
         do { try transport.send(packet) } catch { throw .transport(error) }
     }
 
@@ -198,7 +206,14 @@ public actor DeviceSession {
             if Handshake.isResponse(bytes) && bytes.count >= Handshake.responseLength { handshakeResponses.append(bytes) }
             return
         }
+        if bytes.starts(with: [0xa5, 0xa5]) {
+            if toolReplies != nil, toolReplies!.count < 8 { toolReplies!.append(bytes) }
+            return
+        }
+        diagnostics.observe(bytes, trackSequence: identity?.firmwareVersion == "V2.01")
         switch bytes[2] {
+        case 9, 10:
+            if toolReplies != nil, toolReplies!.count < 8 { toolReplies!.append(bytes) }
         case FrameCommand.measurement:
             guard let reading = Reading(report: bytes) else { return }
             lastMeasurementNs = report.uptimeNanoseconds
@@ -268,5 +283,147 @@ public actor DeviceSession {
         lock = nil
         sink.yield(.ended(end))
         sink.finish()
+    }
+}
+
+// MARK: RK-X3 V2.01 file and profile transfers
+
+extension DeviceSession {
+    private func beginTool() throws {
+        guard !ended, identity?.firmwareVersion == "V2.01", info.product == "RK-X3" else {
+            throw DeviceToolError.unavailable
+        }
+        guard toolReplies == nil else { throw DeviceToolError.busy }
+        toolReplies = []
+    }
+
+    private func receiveToolReply(timeout: Duration = .seconds(1)) async throws -> [UInt8]? {
+        let deadline = ContinuousClock.now + timeout
+        repeat {
+            guard !ended else { throw SessionError.notConnected }
+            if toolReplies?.isEmpty == false { return toolReplies!.removeFirst() }
+            try await Task.sleep(for: .milliseconds(1))
+        } while ContinuousClock.now < deadline
+        return nil
+    }
+
+    private func requestDirectory() async throws -> [OfflineRecord] {
+        try send(buildPacket(header: hostHeader, command: 9, payload: [1]))
+        guard let response = try await receiveToolReply() else { throw DeviceToolError.timeout }
+        return try OfflineRecord.directory(response)
+    }
+
+    /// Lists `0:/data` with command 0x09.
+    ///
+    /// Call this only when the tester holds at most five offline records:
+    /// V2.01 builds the reply on its stack with room for five entries, and
+    /// more entries overflow that buffer. The host cannot learn the count first.
+    public func offlineRecords() async throws -> [OfflineRecord] {
+        try beginTool()
+        defer { toolReplies = nil }
+        return try await requestDirectory()
+    }
+
+    /// Reads one record with commands 0x0A and 0x0B.
+    ///
+    /// The tester's measurement task sends the file and waits for each 0x0B,
+    /// so readings stop during the transfer, and an abandoned transfer leaves
+    /// the tester waiting until it is power-cycled. Once started, a transfer
+    /// therefore runs to completion even if its window closes.
+    public func download(_ record: OfflineRecord,
+                         progress: @escaping @Sendable (Int) -> Void = { _ in }) async throws -> Data {
+        try beginTool()
+        defer { transfer = nil; toolReplies = nil }
+        guard record.canDownload else { throw record.issue == .ambiguous ? DeviceToolError.ambiguous : DeviceToolError.invalidResponse }
+        guard try await requestDirectory().contains(record) else { throw DeviceToolError.changed }
+        try Task.checkCancellation()
+        let task = Task { try await self.readBlocks(record, progress: progress) }
+        transfer = task
+        return try await task.value
+    }
+
+    /// Bound for any transfer: the tester's data volume is 3.2 MiB.
+    static let maximumTransfer = 4 << 20
+
+    private func readBlocks(_ record: OfflineRecord, progress: @Sendable (Int) -> Void) async throws -> Data {
+        let next = buildPacket(header: hostHeader, command: 11, payload: [1])
+        try send(buildPacket(header: hostHeader, command: 10, payload: record.prefix))
+        var data = Data()
+        var invalid = false
+        var offset = 0
+        // The tester sends a block of up to 56 bytes, waits for 0x0B after a
+        // full one, and stops after the block that holds the last byte, which
+        // can itself be full. A 0x0B that arrives while it is not waiting is
+        // ignored. Keep draining after a bad block: there is no cancel command.
+        while offset < Self.maximumTransfer {
+            var response = try await receiveToolReply()
+            if response == nil {
+                // Either the last block was full, or a block or 0x0B was lost.
+                // A second 0x0B wakes a tester that still waits.
+                try send(next)
+                response = try await receiveToolReply()
+            }
+            guard let b = response else {
+                if offset > 0, !invalid, record.matchesSize(data.count) { break }
+                throw DeviceToolError.timeout
+            }
+            let size = Int(b[1]) - 6
+            if offset == 0, size == 14, b.count >= 10, b[4..<10].elementsEqual(record.prefix.prefix(6)) {
+                throw DeviceToolError.changed
+            }
+            if b[2] != 10 || !LinkDiagnostics.validCRC(b) || b[3] != UInt8(truncatingIfNeeded: offset / 56)
+                || !(1...56).contains(size) {
+                invalid = true
+            }
+            if !invalid { data.append(contentsOf: b[4..<4 + size]) }
+            offset += 56
+            // Trust a short length only from an intact report.
+            if size < 56, LinkDiagnostics.validCRC(b) { break }
+            if offset.isMultiple(of: 56 * 32) { progress(offset / 4) }
+            try send(next)
+        }
+        guard !invalid, record.matchesSize(data.count) else { throw DeviceToolError.invalidResponse }
+        progress(data.count / 4)
+        return data
+    }
+
+    private func readSlots() async throws -> [MarkerProfile] {
+        try send(report(from: [0xa5, 0xa5, 1]))
+        var slots: [MarkerProfile] = []
+        // The firmware sends a slot every 10 ticks with no end marker.
+        while let b = try await receiveToolReply(timeout: slots.isEmpty ? .seconds(1) : .milliseconds(150)) {
+            if slots.isEmpty, b.starts(with: [0xa5, 0xa5, 5, 0x88]) { return [] }
+            let profile = try MarkerProfile(report: b)
+            guard profile.slot == slots.count + 1 else { throw DeviceToolError.invalidResponse }
+            slots.append(profile)
+        }
+        guard !slots.isEmpty else { throw DeviceToolError.timeout }
+        return slots
+    }
+
+    public func markerProfiles() async throws -> [MarkerProfile] {
+        try beginTool()
+        defer { toolReplies = nil }
+        return try await readSlots()
+    }
+
+    /// The tester appends until all five slots are occupied. A write must
+    /// never be retried automatically, even if its acknowledgement is lost.
+    public func saveProfile(_ entry: MarkerProfile, replacing snapshot: [MarkerProfile]) async throws -> [MarkerProfile] {
+        try beginTool()
+        defer { toolReplies = nil; writingProfile = false }
+        guard snapshot.count == 5 || entry.slot == snapshot.count + 1 else { throw DeviceToolError.invalidProfile }
+        let checked = try MarkerProfile(slot: entry.slot, name: entry.name, words: entry.words)
+        guard checked == entry, try await readSlots() == snapshot else { throw DeviceToolError.changed }
+        try Task.checkCancellation()
+        writingProfile = true
+        let packet = entry.packet(2)
+        try send(packet)
+        guard try await receiveToolReply() == packet else { throw DeviceToolError.writeUnverified }
+        var expected = snapshot
+        if expected.count == 5 { expected[entry.slot - 1] = entry } else { expected.append(entry) }
+        let actual = try await readSlots()
+        guard actual == expected else { throw DeviceToolError.writeUnverified }
+        return actual
     }
 }

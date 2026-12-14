@@ -97,19 +97,8 @@ public struct FirmwareUpdater: Sendable {
     }
 
     private static func usbVolumes() -> [Volume] {
-        guard let session = DASessionCreate(kCFAllocatorDefault) else { return [] }
-        let urls = FileManager.default.mountedVolumeURLs(includingResourceValuesForKeys: nil) ?? []
-        return urls.compactMap { url in
-            guard isUpgradeName(url.lastPathComponent),
-                  let disk = DADiskCreateFromVolumePath(kCFAllocatorDefault, session, url as CFURL) else { return nil }
-            let media = DADiskCopyIOMedia(disk)
-            guard media != 0 else { return nil }
-            defer { IOObjectRelease(media) }
-            var id: UInt64 = 0
-            guard IORegistryEntryGetRegistryEntryID(media, &id) == KERN_SUCCESS,
-                  let location = usbLocationID(of: media) else { return nil }
-            return Volume(url: url, mediaID: id, usbLocationID: location)
-        }
+        RykenFirmware.usbVolumes { isUpgradeName($0.lastPathComponent) }
+            .map { Volume(url: $0.url, mediaID: $0.mediaID, usbLocationID: $0.usbLocationID) }
     }
 
     /// Runs steps 2–4. Call after the tester was told to enter upgrade mode
@@ -214,5 +203,23 @@ public struct FirmwareUpdater: Sendable {
             if ContinuousClock.now >= deadline || Task.isCancelled { return nil }
             try? await Task.sleep(for: pollInterval)
         }
+    }
+}
+
+/// Mounted volumes on USB media for which `include` returns true. `include`
+/// runs only for USB volumes, so it may touch the file system without
+/// blocking on network mounts.
+func usbVolumes(where include: (URL) -> Bool) -> [(url: URL, mediaID: UInt64, usbLocationID: UInt32)] {
+    guard let session = DASessionCreate(kCFAllocatorDefault) else { return [] }
+    let urls = FileManager.default.mountedVolumeURLs(includingResourceValuesForKeys: nil) ?? []
+    return urls.compactMap { url in
+        guard let disk = DADiskCreateFromVolumePath(kCFAllocatorDefault, session, url as CFURL) else { return nil }
+        let media = DADiskCopyIOMedia(disk)
+        guard media != 0 else { return nil }
+        defer { IOObjectRelease(media) }
+        var id: UInt64 = 0
+        guard IORegistryEntryGetRegistryEntryID(media, &id) == KERN_SUCCESS,
+              let location = usbLocationID(of: media), include(url) else { return nil }
+        return (url, id, location)
     }
 }

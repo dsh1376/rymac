@@ -96,6 +96,86 @@
           }
         }
       }
+    },
+    "color.txt 缺少 %@ 项。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "color.txt has no %@ entry."
+          }
+        }
+      }
+    },
+    "图片必须是 240×240 的 16 位 RGB565 BMP。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The image must be a 240 × 240, 16-bit RGB565 BMP."
+          }
+        }
+      }
+    },
+    "未找到 RKX3 资源盘。请按住返回键再插入数据线，进入 U 盘模式。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No RKX3 resource disk found. Hold Back on the tester while you plug in the data cable to enter USB-disk mode."
+          }
+        }
+      }
+    },
+    "资源盘已变化，请重新选择。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The resource disk changed. Select it again."
+          }
+        }
+      }
+    },
+    "资源盘上没有 %@ 文件夹，不像 RKX3 资源盘。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The disk has no %@ folder, so it is not an RKX3 resource disk."
+          }
+        }
+      }
+    },
+    "写入资源盘失败: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Writing to the resource disk failed: %@"
+          }
+        }
+      }
+    },
+    "写入后读回的内容不一致。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The file read back after writing does not match."
+          }
+        }
+      }
+    },
+    "推出资源盘失败: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ejecting the resource disk failed: %@"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

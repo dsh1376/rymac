@@ -222,6 +222,39 @@ final class DeviceModel: Identifiable {
         phase = .idle
     }
 
+    // MARK: Tester tools
+
+    /// Why offline records and eMarker profiles cannot be used now, or nil.
+    /// The tester pauses its readings while it answers these commands.
+    var toolsUnavailableReason: String? {
+        guard let identity else { return String(localized: "设备未连接") }
+        guard info.product == "RK-X3", identity.firmwareVersion == "V2.01" else {
+            return String(localized: "离线记录和 eMarker 档案只支持 RK-X3 固件 V2.01。")
+        }
+        if isRecording || isCapturingProtocol { return String(localized: "请先停止录制和协议抓包。") }
+        return nil
+    }
+
+    private func toolSession() throws -> DeviceSession {
+        guard let session, toolsUnavailableReason == nil else { throw DeviceToolError.unavailable }
+        return session
+    }
+
+    /// Counters of the current connection.
+    func linkDiagnostics() async -> LinkDiagnostics? { await session?.diagnostics }
+
+    func offlineRecords() async throws -> [OfflineRecord] { try await toolSession().offlineRecords() }
+
+    func download(_ record: OfflineRecord, progress: @escaping @Sendable (Int) -> Void) async throws -> Data {
+        try await toolSession().download(record, progress: progress)
+    }
+
+    func markerProfiles() async throws -> [MarkerProfile] { try await toolSession().markerProfiles() }
+
+    func saveProfile(_ entry: MarkerProfile, replacing snapshot: [MarkerProfile]) async throws -> [MarkerProfile] {
+        try await toolSession().saveProfile(entry, replacing: snapshot)
+    }
+
     /// Called by the manager when IOKit reports the device gone.
     func markRemoved() {
         if let rec = engine.stopRecording() { lastRecording = rec }

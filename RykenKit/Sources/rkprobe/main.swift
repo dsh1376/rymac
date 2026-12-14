@@ -100,7 +100,8 @@ func run() async throws -> Int32 {
 }
 
 /// `rkprobe session`: the same device through `TesterMonitor` and
-/// `DeviceSession`, for 3 s with sampling on, then `close()`.
+/// `DeviceSession`, for 3 s with sampling on, then `close()`. Prints the
+/// identity and the link counters.
 func runSession() async throws -> Int32 {
     let monitor = TesterMonitor()
     var iterator = monitor.updates.makeAsyncIterator()
@@ -110,7 +111,7 @@ func runSession() async throws -> Int32 {
     guard let tester = testers.first else { print("no tester found"); return 1 }
     let session = try DeviceSession.open(tester)
     let id = try await session.connect()
-    print("online:", id.serial, id.hardwareVersion, id.firmwareVersion)
+    print("online:", id.serial, id.hardwareVersion, id.firmwareVersion, "mcu:", id.mcuID)
     try await session.setSampling(enabled: true, intervalMs: 100)
     let counter = Task {
         var readings = 0, accepts = 0, last: Reading?, end: SessionEnd?
@@ -126,6 +127,7 @@ func runSession() async throws -> Int32 {
     }
     try await Task.sleep(for: .seconds(3))
     try await session.setSampling(enabled: false)
+    print("link:", await session.diagnostics)
     await session.close()
     let (readings, accepts, last, end) = await counter.value
     print("readings:", readings, "accepts:", accepts, "end:", end.map { "\($0)" } ?? "nil")

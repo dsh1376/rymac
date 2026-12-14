@@ -2498,6 +2498,1016 @@
           }
         }
       }
+    },
+    "%lld 毫秒": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld ms"
+          }
+        }
+      }
+    },
+    "%lld 秒": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld s"
+          }
+        }
+      }
+    },
+    "1–19 个 ASCII 字符": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1–19 ASCII characters"
+          }
+        }
+      }
+    },
+    "8 位十六进制": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "8 hex digits"
+          }
+        }
+      }
+    },
+    "Cable VDO": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cable VDO"
+          }
+        }
+      }
+    },
+    "Cert Stat": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cert Stat"
+          }
+        }
+      }
+    },
+    "ID Header": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ID Header"
+          }
+        }
+      }
+    },
+    "Product": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Product"
+          }
+        }
+      }
+    },
+    "MCU 唯一 ID": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MCU unique ID"
+          }
+        }
+      }
+    },
+    "RKX3 资源盘": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RKX3 resource disk"
+          }
+        }
+      }
+    },
+    "RyMac 只写 main/color.txt、logo/logo.bmp 和 main/chpro.bmp，写前把原文件备份到本机。写完请先推出资源盘再拔线，重新上电后生效。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RyMac writes only main/color.txt, logo/logo.bmp, and main/chpro.bmp, and first backs up the original file on this Mac. Eject the disk before you unplug the tester. Changes take effect after the tester restarts."
+          }
+        }
+      }
+    },
+    "USB 位置": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "USB location"
+          }
+        }
+      }
+    },
+    "USB 序列号": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "USB serial number"
+          }
+        }
+      }
+    },
+    "USB 链路": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "USB link"
+          }
+        }
+      }
+    },
+    "eMarker 档案": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "eMarker Profiles"
+          }
+        }
+      }
+    },
+    "下载并打开…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download and Open…"
+          }
+        }
+      }
+    },
+    "主页与大字页配色": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Home and Large-Digit Page Colors"
+          }
+        }
+      }
+    },
+    "产品序列号": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Product serial number"
+          }
+        }
+      }
+    },
+    "亮度、休眠、唤醒、旋转、语言、按键、刷新率、校准等设置没有 USB 命令，只能在机身菜单中调整。配色和开机图片可在“机身外观”中通过 RKX3 资源盘修改。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brightness, sleep, wake, rotation, language, keys, refresh rate, calibration, and other settings have no USB command. Change them in the tester's own menus. Colors and the boot image can be changed on the RKX3 resource disk in Tester Appearance."
+          }
+        }
+      }
+    },
+    "从备份恢复…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore from Backup…"
+          }
+        }
+      }
+    },
+    "任意图片会缩放填满 240×240 并居中裁切，转换为 RGB565。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Any image is scaled to fill 240 × 240, cropped to the center, and converted to RGB565."
+          }
+        }
+      }
+    },
+    "会依次追加到机身。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The profiles are added to the tester in order."
+          }
+        }
+      }
+    },
+    "会按编号覆盖机身上的档案。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The profiles replace the tester's profiles with the same numbers."
+          }
+        }
+      }
+    },
+    "信息": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Info"
+          }
+        }
+      }
+    },
+    "写入": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Write"
+          }
+        }
+      }
+    },
+    "写入 %lld 组档案": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Write %lld Profiles"
+          }
+        }
+      }
+    },
+    "写入配色": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Write Colors"
+          }
+        }
+      }
+    },
+    "前缀重复": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duplicate prefix"
+          }
+        }
+      }
+    },
+    "功率数值": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Power digits"
+          }
+        }
+      }
+    },
+    "功率背景": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Power background"
+          }
+        }
+      }
+    },
+    "协议报文": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Protocol messages"
+          }
+        }
+      }
+    },
+    "协议文本 1": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Protocol text 1"
+          }
+        }
+      }
+    },
+    "协议文本 2": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Protocol text 2"
+          }
+        }
+      }
+    },
+    "协议页背景": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Protocol Page Background"
+          }
+        }
+      }
+    },
+    "卷名不是 RKX3。请确认它是测试仪的资源盘。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The volume is not named RKX3. Make sure that it is the tester's resource disk."
+          }
+        }
+      }
+    },
+    "取消": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel"
+          }
+        }
+      }
+    },
+    "可下载": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ready"
+          }
+        }
+      }
+    },
+    "名称": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name"
+          }
+        }
+      }
+    },
+    "固件 V2.01 在每个报告末尾写入 0–9 循环序号。序号中断说明有报告丢失，丢失数按序号差计算，是下限。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Firmware V2.01 ends each report with a sequence number from 0 to 9. A break in the sequence means that reports were lost. The lost count comes from the sequence gaps and is a lower bound."
+          }
+        }
+      }
+    },
+    "固件版本": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Firmware version"
+          }
+        }
+      }
+    },
+    "型号": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Model"
+          }
+        }
+      }
+    },
+    "备份…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back Up…"
+          }
+        }
+      }
+    },
+    "备份文件夹": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup Folder"
+          }
+        }
+      }
+    },
+    "导出当前…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export Current…"
+          }
+        }
+      }
+    },
+    "已保存 %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved %@"
+          }
+        }
+      }
+    },
+    "已写入 %@，原文件已备份。推出资源盘并重新上电后生效。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wrote %@ and backed up the original. Eject the disk and restart the tester to apply it."
+          }
+        }
+      }
+    },
+    "已写入并读回确认。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Written and confirmed by reading back."
+          }
+        }
+      }
+    },
+    "序号中断": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sequence breaks"
+          }
+        }
+      }
+    },
+    "开机图片": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Boot Image"
+          }
+        }
+      }
+    },
+    "待写入": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To write"
+          }
+        }
+      }
+    },
+    "恢复出厂配色": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore Factory Colors"
+          }
+        }
+      }
+    },
+    "我了解写入会立即保存到机身，且无法删除": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I understand that the write is saved on the tester at once and cannot be deleted"
+          }
+        }
+      }
+    },
+    "把备份写入机身？": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Write the backup to the tester?"
+          }
+        }
+      }
+    },
+    "推出资源盘": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eject Disk"
+          }
+        }
+      }
+    },
+    "放弃": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discard"
+          }
+        }
+      }
+    },
+    "文件": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "File"
+          }
+        }
+      }
+    },
+    "断开 RyMac 与测试仪的连接，按住测试仪的返回键，再把数据线插入测试仪的 HID 接口。进入 U 盘模式后屏幕熄灭，Mac 上出现 RKX3 盘。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disconnect the tester in RyMac. Hold Back on the tester and plug the data cable into its HID port. In USB-disk mode the screen stays dark and the RKX3 disk appears on the Mac."
+          }
+        }
+      }
+    },
+    "新建…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New…"
+          }
+        }
+      }
+    },
+    "无": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "None"
+          }
+        }
+      }
+    },
+    "无法读取 main/color.txt。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cannot read main/color.txt."
+          }
+        }
+      }
+    },
+    "无法读取这张图片。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cannot read this image."
+          }
+        }
+      }
+    },
+    "未检测到 RKX3 资源盘": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No RKX3 resource disk"
+          }
+        }
+      }
+    },
+    "机身“模拟 eMarker”最多保存 5 组档案。未满 5 组时只能追加；满 5 组后可覆盖指定档案。机身没有删除命令，每次写入都会保存到机身。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The tester's Simulated eMarker stores up to 5 profiles. Until there are 5, a new profile can only be added at the end; with 5, you can replace one. There is no delete command, and every write is saved on the tester."
+          }
+        }
+      }
+    },
+    "机身外观": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tester Appearance"
+          }
+        }
+      }
+    },
+    "机身外观…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tester Appearance…"
+          }
+        }
+      }
+    },
+    "机身已有部分档案。只能恢复到空机身，或覆盖已满 5 组的机身。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The tester already has some profiles. A backup can be restored only to a tester with no profiles or with all 5."
+          }
+        }
+      }
+    },
+    "机身当前": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On tester"
+          }
+        }
+      }
+    },
+    "机身没有离线记录。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The tester has no offline records."
+          }
+        }
+      }
+    },
+    "机身设置": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tester Settings"
+          }
+        }
+      }
+    },
+    "校验错误": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checksum errors"
+          }
+        }
+      }
+    },
+    "格式错误": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Malformed reports"
+          }
+        }
+      }
+    },
+    "测量帧": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Measurement frames"
+          }
+        }
+      }
+    },
+    "状态": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Status"
+          }
+        }
+      }
+    },
+    "电压数值": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voltage digits"
+          }
+        }
+      }
+    },
+    "电压背景": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voltage background"
+          }
+        }
+      }
+    },
+    "电流数值": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Current digits"
+          }
+        }
+      }
+    },
+    "电流背景": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Current background"
+          }
+        }
+      }
+    },
+    "硬件版本": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hardware version"
+          }
+        }
+      }
+    },
+    "离线记录": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Offline Records"
+          }
+        }
+      }
+    },
+    "离线记录和 eMarker 档案只支持 RK-X3 固件 V2.01。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Offline records and eMarker profiles need an RK-X3 with firmware V2.01."
+          }
+        }
+      }
+    },
+    "空文件": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empty"
+          }
+        }
+      }
+    },
+    "至少丢失": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lost (at least)"
+          }
+        }
+      }
+    },
+    "覆盖…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Replace…"
+          }
+        }
+      }
+    },
+    "覆盖档案 %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Replace Profile %lld"
+          }
+        }
+      }
+    },
+    "设备工具": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tester Tools"
+          }
+        }
+      }
+    },
+    "设备工具 · %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tester Tools · %@"
+          }
+        }
+      }
+    },
+    "设备工具…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tester Tools…"
+          }
+        }
+      }
+    },
+    "设备未连接": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tester not connected"
+          }
+        }
+      }
+    },
+    "请先停止录制和协议抓包。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop recording and protocol capture first."
+          }
+        }
+      }
+    },
+    "读取列表": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read List"
+          }
+        }
+      }
+    },
+    "读取档案": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read Profiles"
+          }
+        }
+      }
+    },
+    "资源盘": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disk"
+          }
+        }
+      }
+    },
+    "资源盘已推出，可以拔线。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The disk was ejected. You can unplug the tester."
+          }
+        }
+      }
+    },
+    "连接后显示本次连接的统计。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect to show the counts for this connection."
+          }
+        }
+      }
+    },
+    "追加档案 %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add Profile %lld"
+          }
+        }
+      }
+    },
+    "选择图片…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose Image…"
+          }
+        }
+      }
+    },
+    "通过 USB 读取机身 data 文件夹中的离线记录，无需进入 U 盘模式。传输期间机身暂停实时读数，请勿拔线。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read the offline records in the tester's data folder over USB, without USB-disk mode. The tester pauses its live readings during a transfer. Do not unplug it."
+          }
+        }
+      }
+    },
+    "非机身记录": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not a tester record"
+          }
+        }
+      }
+    },
+    "我已确认机身 data 文件夹中的文件不超过 5 个": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I checked that the tester's data folder holds at most 5 files"
+          }
+        }
+      }
+    },
+    "固件 V2.01 的目录回复只能容纳 5 个文件，更多文件会溢出机身内存。隐藏文件也计入，例如在访达中打开过 data 文件夹后留下的 .DS_Store。不确定时，进入 U 盘模式后在终端运行 ls -la /Volumes/RKX3/data 核对；超过时在机身删除，或直接从 RKX3 盘复制记录。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The directory reply of firmware V2.01 holds 5 files. More files overflow the tester's memory. Hidden files count too, such as the .DS_Store that Finder leaves in a folder it opened. If you are not sure, enter USB-disk mode and run ls -la /Volumes/RKX3/data in Terminal. If there are more, delete records on the tester, or copy them from the RKX3 disk."
+          }
+        }
+      }
+    },
+    "机身没有保存 eMarker 档案。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The tester has no saved eMarker profiles."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

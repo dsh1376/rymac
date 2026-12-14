@@ -123,6 +123,8 @@ private struct DeviceMenu: View {
             }
             Button("在新窗口中打开") { openWindow(id: "device", value: model.id) }
             Divider()
+            Button("设备工具…") { openWindow(id: "tools", value: model.id) }
+            Button("机身外观…") { openWindow(id: "appearance") }
             Button("固件更新…") { openWindow(id: "firmware") }
             Divider()
             Text("USB 序列号 \(model.info.usbSerial)")

@@ -51,6 +51,7 @@ private struct DeviceList: View {
                         .tag(model.id)
                         .contextMenu {
                             Button("在新窗口中打开") { openWindow(id: "device", value: model.id) }
+                            Button("设备工具…") { openWindow(id: "tools", value: model.id) }
                             if model.isOnline {
                                 Button("断开连接") { Task { await model.disconnect() } }
                             } else if model.phase == .removed {
