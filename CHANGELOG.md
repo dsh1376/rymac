@@ -2,7 +2,7 @@
 
 Notable changes to RyMac. The release workflow publishes the section of the tagged version as its release notes.
 
-## 1.1.0
+## 1.0.4
 
 ### Added
 
