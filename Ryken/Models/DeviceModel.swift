@@ -56,8 +56,17 @@ final class DeviceModel: Identifiable {
     private(set) var presentation = Presentation()
     /// Live chart inputs change only when a plotted point reaches the chart.
     private(set) var chartUpdate: CaptureEngine.LiveTraceStatus?
-    /// The last finished recording, kept for export.
-    private(set) var lastRecording: Recording?
+    private(set) var recordingUpdate: CaptureEngine.LiveTraceStatus?
+    private(set) var finished: CaptureEngine.FinishedRecording?
+    var lastRecording: Recording? { finished?.recording }
+
+    enum Scope { case connection, recording }
+    var scope: Scope = .connection {
+        didSet { if scope != oldValue { chartFocus = nil } }
+    }
+    var chartFocus: ChartMarker?
+    private(set) var recordingID = UUID()
+    private(set) var connectionTraceID = UUID()
     /// Rows of the protocol capture in progress or the last one.
     private(set) var protocolRows: ProtocolRowBuilder?
     /// The last finished protocol capture, kept for export.
@@ -101,6 +110,8 @@ final class DeviceModel: Identifiable {
         self.session = session
         let engine = CaptureEngine()
         self.engine = engine
+        scope = .connection
+        chartFocus = nil
         applySnapshot(engine.snapshot())
         consumer = Task.detached(priority: .userInitiated) { await engine.consume(session.events) }
         startPolling()
@@ -140,8 +151,19 @@ final class DeviceModel: Identifiable {
         onStateChange?()
     }
 
+    func resetConnectionTrace() {
+        guard scope == .connection else { return }
+        engine.resetConnectionTrace()
+        chartFocus = nil
+        connectionTraceID = UUID()
+        refresh()
+    }
+
     func startRecording(rate: SamplingRate, autoStop: AutoStop?, wallClock: Bool) {
         guard isOnline, !isRecording else { return }
+        recordingID = UUID()
+        chartFocus = nil
+        scope = .recording
         engine.startRecording(intervalMs: rate.rawValue, autoStop: autoStop, timeStyle: wallClock ? .wallClock : .elapsed)
         refresh()
     }
@@ -205,8 +227,8 @@ final class DeviceModel: Identifiable {
     }
 
     func stopRecording() {
-        guard let rec = engine.stopRecording() else { return }
-        lastRecording = rec
+        guard let result = engine.finishRecording() else { return }
+        finished = result
         refresh()
     }
 
@@ -257,7 +279,7 @@ final class DeviceModel: Identifiable {
 
     /// Called by the manager when IOKit reports the device gone.
     func markRemoved() {
-        if let rec = engine.stopRecording() { lastRecording = rec }
+        if let result = engine.finishRecording() { finished = result }
         if engine.snapshot().protocolCapture != nil { keepProtocolCapture() }
         if let session {
             // The replacement shares the same serial and device lock. The
@@ -290,9 +312,15 @@ final class DeviceModel: Identifiable {
     }
 
     private func applySnapshot(_ snapshot: CaptureEngine.Snapshot) {
+        if let marker = chartFocus, !marker.isPeak {
+            let interval = scope == .connection ? snapshot.connectionStats.intervalMs
+                : (snapshot.recording?.stats ?? finished?.stats)?.intervalMs
+            if interval != marker.intervalMs { chartFocus = nil }
+        }
         self.snapshot = snapshot
         let presentation = Presentation(snapshot)
         if self.presentation != presentation { self.presentation = presentation }
+        if recordingUpdate != snapshot.recording?.chart { recordingUpdate = snapshot.recording?.chart }
         if chartUpdate != snapshot.liveTrace { chartUpdate = snapshot.liveTrace }
     }
 
@@ -300,8 +328,8 @@ final class DeviceModel: Identifiable {
         var s = engine.snapshot()
         let wasActive = (isOnline, isRecording || isCapturingProtocol)
         defer { if wasActive != (isOnline, isRecording || isCapturingProtocol) { onStateChange?() } }
-        if s.recording?.autoStopped == true, let rec = engine.stopRecording() {
-            lastRecording = rec
+        if s.recording?.autoStopped == true, let result = engine.finishRecording() {
+            finished = result
             s = engine.snapshot()
         }
         if s != snapshot {
@@ -309,7 +337,7 @@ final class DeviceModel: Identifiable {
             applySnapshot(s)
         }
         if let end = s.ended, end == .removed, phase != .removed, session != nil {
-            if isRecording, let rec = engine.stopRecording() { lastRecording = rec }
+            if isRecording, let result = engine.finishRecording() { finished = result }
             if isCapturingProtocol { keepProtocolCapture() }
             session = nil
             phase = .failed(String(localized: "设备连接已断开"))

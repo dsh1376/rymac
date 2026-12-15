@@ -19,6 +19,40 @@ func makeData(count: Int, stepMs: Int64 = 100, voltage: (Int) -> Float = { _ in 
 }
 
 @Suite struct ViewportTests {
+    @Test func peakFocusIncludesFirstAndLastFrameAndStopsFollowing() {
+        var viewport = Viewport(mode: .latest)
+        viewport.focus(at: 0, intervalMs: 100, dataEndMs: 90_000)
+        #expect(viewport.startMs == 0)
+        #expect(viewport.mode == .manual)
+        viewport.focus(at: 90_087, intervalMs: 100, dataEndMs: 90_000)
+        #expect(viewport.endMs >= 90_087)
+        #expect(viewport.startMs < 90_000)
+        viewport.track(dataEndMs: 150_000)
+        #expect(viewport.endMs < 150_000)
+    }
+
+    @Test func peakMarkerExtendsOnlyItsOwnLane() throws {
+        let data = makeData(count: 2)
+        let lanes = LanePlanner.layout(channels: [.voltage, .power], data: data, visible: 0..<2,
+                                       plot: CGRect(x: 0, y: 0, width: 500, height: 500), maxBuckets: 500,
+                                       marker: (.power, 30))
+        #expect(lanes[0].hi < 30)
+        #expect(lanes[1].hi >= 30)
+    }
+
+    @Test func recordingIndexTracksNewPointsChannelChangesAndMerges() {
+        var rec = makeData(count: 6, voltage: { Float($0) }).recording
+        let index = RecordingIndex()
+        _ = index.data(for: rec, channels: [.voltage, .power])
+        rec.append(Point(timeMs: 600))
+        let data = index.data(for: rec, channels: [.voltage, .energyShare])
+        #expect(data.pyramids[.voltage] == MinMaxPyramid(rec.values(.voltage)))
+        #expect(data.pyramids[.energy] == MinMaxPyramid(rec.values(.energy)))
+        rec.halveResolution()
+        let merged = index.data(for: rec, channels: [.voltage])
+        #expect(merged.pyramids[.voltage] == MinMaxPyramid(rec.values(.voltage)))
+    }
+
     @Test func fitKeepsTheWholeRecordingInViewAsItGrows() {
         var viewport = Viewport()
         viewport.track(dataEndMs: 1000)
@@ -120,6 +154,11 @@ func makeData(count: Int, stepMs: Int64 = 100, voltage: (Int) -> Float = { _ in 
         #expect(t.contains { $0.label == "5:00" })
         let fine = Ticks.time(startMs: 1000, endMs: 1100, width: 1000)
         #expect(fine.first?.label == "0:01.000")
+    }
+
+    @Test func ticksOutsideTheIntegerRangeDoNotTrap() {
+        #expect(Ticks.values(lo: 0, hi: 1, step: .infinity).isEmpty)
+        #expect(!Ticks.time(startMs: 9.2e18, endMs: 9.3e18, width: 800).isEmpty)
     }
 }
 

@@ -33,6 +33,15 @@ public struct Viewport: Equatable, Sendable {
         mode = .entireRecording
     }
 
+    /// Show nearby samples even when the selected frame is in the open bin.
+    public mutating func focus(at ms: Double, intervalMs: Int, dataEndMs: Double) {
+        let end = max(ms, dataEndMs, Self.minimumSpanMs)
+        let span = min(end, max(1000, Double(intervalMs) * 20))
+        startMs = min(max(0, ms - span / 2), end - span)
+        endMs = startMs + span
+        mode = .manual
+    }
+
     /// Follows the newest points, or freezes the current range if already following.
     public mutating func toggleFollow(dataEndMs: Double) {
         if mode == .latest {

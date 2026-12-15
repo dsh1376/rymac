@@ -93,6 +93,112 @@ func frames(count: Int, v: Float = 5, i: Float = 1) -> [DeviceEvent] {
         #expect(CaptureEngine().snapshot().maximums == nil)
     }
 
+    @Test func resetClearsOnlyConnectionAndExcludesQueuedFrames() async throws {
+        let engine = await run(frames(count: 26, v: 20, i: 3), protocolKind: .pd)
+        let before = engine.snapshot()
+        engine.resetConnectionTrace(at: 1_300_000_000)
+        let empty = engine.snapshot()
+        #expect(empty.latest == before.latest)
+        #expect(empty.recording == before.recording)
+        #expect(empty.protocolCapture == before.protocolCapture)
+        #expect(empty.connectionStats.peaks == nil)
+        #expect(empty.connectionStats.maximums == nil)
+        #expect(empty.connectionStats.averages == nil)
+        #expect(empty.averages == nil && empty.maximums == nil)
+        #expect(empty.liveTrace == nil)
+        #expect(engine.withLiveTrace { rec, _ in rec.count } == nil)
+        await feed([
+            .reading(reading(12, 4), uptimeNanoseconds: 1_299_999_999),
+            .reading(reading(5, 2), uptimeNanoseconds: 1_310_000_000),
+            .reading(reading(5, 1), uptimeNanoseconds: 1_410_000_000),
+        ], to: engine)
+        let stats = engine.snapshot().connectionStats
+        #expect(stats.maximums?.power.value == 10)
+        #expect(stats.peaks?.power.timeMs == 0)
+        #expect(stats.peaks?.power.reading.power == 10)
+        #expect(stats.averages?.power == 5)
+        #expect(engine.withLiveTrace { rec, _ in rec.time } == [0])
+        #expect(engine.withLiveTrace { _, index in index[.power]?.count } == 1)
+        let finished = try #require(engine.finishRecording())
+        #expect(finished.recording.framesRead == 29)
+        #expect(finished.stats.peaks?.power.reading.power == 60)
+        #expect(finished.stats.maximums?.power.value == 60)
+        #expect(finished.recording.time == [0, 100, 200, 300, 400])
+    }
+
+    @Test func curveMaximumAndPeakUseDifferentSamples() async throws {
+        let engine = await run([
+            .reading(reading(10, 3), uptimeNanoseconds: 1_000_000_000),
+            .reading(reading(10, 1), uptimeNanoseconds: 1_020_000_000),
+            .reading(reading(12, 2), uptimeNanoseconds: 1_100_000_000),
+        ])
+        let stats = engine.snapshot().connectionStats
+        #expect(stats.maximums?.power.value == 20)
+        #expect(stats.maximums?.power.timeMs == 0)
+        #expect(stats.peaks?.power.reading == reading(10, 3))
+        #expect(stats.peaks?.voltage.timeMs == 100)
+        #expect(stats.averages?.power == 21.2)
+        #expect(stats.averages?.voltage == 11.6)
+        #expect(stats.averages?.current == 1.8)
+        let finished = try #require(engine.finishRecording())
+        #expect(finished.stats.maximums?.power.value == 24)
+        #expect(finished.stats.maximums?.power.timeMs == 100)
+        #expect(finished.stats.peaks?.current.timeMs == 0)
+        #expect(finished.recording.values(.power) == [20, 24])
+    }
+
+    @Test func recordingScopeExcludesQueuedAndLaterFrames() async throws {
+        let engine = await run([
+            .reading(reading(20, 5), uptimeNanoseconds: 990_000_000),
+            .reading(reading(5, 1), uptimeNanoseconds: 1_008_000_000),
+            .reading(reading(5, 1), uptimeNanoseconds: 1_016_000_000),
+        ])
+        let active = try #require(engine.snapshot().recording)
+        #expect(active.stats.maximums == nil)
+        #expect(active.stats.peaks?.power.timeMs == 8)
+        let finished = try #require(engine.finishRecording())
+        await feed([.reading(reading(20, 6), uptimeNanoseconds: 2_000_000_000)], to: engine)
+        #expect(engine.snapshot().connectionStats.peaks?.power.reading.power == 120)
+        #expect(finished.stats.maximums?.power.value == 5)
+        #expect(finished.stats.averages?.power == 5)
+        #expect(finished.stats.peaks?.power.reading.power == 5)
+        engine.startRecording(intervalMs: 20, startNs: 2_000_000_000)
+        #expect(engine.snapshot().recording?.stats.peaks == nil)
+        #expect(engine.snapshot().recording?.stats.averages == nil)
+        #expect(engine.snapshot().connectionStats.peaks?.power.reading.power == 120)
+    }
+
+    @Test func autoStopIndexesBothBinsAndIgnoresLatePeaks() async throws {
+        let engine = await run([
+            .reading(reading(5, 1), uptimeNanoseconds: 1_000_000_000),
+            .reading(reading(9, 0), uptimeNanoseconds: 2_000_000_000),
+            .reading(reading(20, 4), uptimeNanoseconds: 2_008_000_000),
+        ], autoStop: AutoStop(quantity: .power, threshold: 5, seconds: 1))
+        let stats = try #require(engine.snapshot().recording?.stats)
+        #expect(stats.maximums?.power.value == 5)
+        #expect(stats.maximums?.voltage.value == 9)
+        #expect(stats.peaks?.power.reading.power == 5)
+        let finished = try #require(engine.finishRecording())
+        #expect(finished.stats == stats)
+    }
+
+    @Test func mergedMaximaMatchExportAndWeightedAverageUsesIntegrationGap() async throws {
+        let engine = CaptureEngine()
+        engine.startRecording(intervalMs: 100, byteLimit: Recording().byteCountPerPoint * 3, startNs: 0)
+        await feed([0, 100, 200, 300, 400, 5400].enumerated().map { i, ms in
+            .reading(reading(i == 1 ? 10 : 1, 1), uptimeNanoseconds: UInt64(ms) * 1_000_000)
+        }, to: engine)
+        let finished = try #require(engine.finishRecording())
+        let rec = finished.recording
+        let peak = try #require(finished.stats.maximums?.power)
+        #expect(rec.intervalMs > 100)
+        #expect(peak.value == rec.values(.power).max())
+        #expect(peak.value < 10)
+        #expect(peak.timeMs == rec.time[0])
+        #expect(finished.stats.peaks?.power.timeMs == 100)
+        #expect(finished.stats.averages?.power == 1.375)
+    }
+
     @Test func binsFramesAndKeepsPyramidsInStep() async {
         let engine = await run(frames(count: 126)) // 0…1000 ms
         let s = engine.snapshot()
@@ -152,6 +258,39 @@ func frames(count: Int, v: Float = 5, i: Float = 1) -> [DeviceEvent] {
         let rule = AutoStop(quantity: .current, threshold: 0.05, seconds: 1)
         let engine = await run(frames(count: 200, v: 5, i: 0), autoStop: rule)
         #expect(engine.snapshot().recording?.autoStopped == true)
+        // The frame at 1000 ms closes both the previous bin and the final partial bin.
+        #expect(engine.snapshot().recording?.pointCount == 11)
+        let indexedCounts = engine.withRecording { _, pyramids in
+            Set(CaptureEngine.plottedChannels.map { pyramids[$0]?.count })
+        }
+        #expect(indexedCounts == [11])
+    }
+
+    @Test func frameRateStartsFreshAfterAStall() async {
+        let engine = await run(frames(count: 150))
+        #expect(engine.snapshot().framesPerSecond == 125)
+        await feed([.stalled], to: engine)
+        #expect(engine.snapshot().framesPerSecond == 0)
+
+        func sample(_ ms: UInt64) -> DeviceEvent {
+            .reading(reading(5, 1), uptimeNanoseconds: 6_000_000_000 + ms * 1_000_000)
+        }
+        await feed([sample(0), sample(500)], to: engine)
+        #expect(engine.snapshot().framesPerSecond == 0)
+        await feed([sample(1000)], to: engine)
+        #expect(engine.snapshot().framesPerSecond == 2)
+    }
+
+    @Test func frameEarlierThanTheRateWindowStartsANewWindow() async {
+        func sample(_ ms: UInt64) -> DeviceEvent {
+            .reading(reading(5, 1), uptimeNanoseconds: 6_000_000_000 + ms * 1_000_000)
+        }
+        let engine = CaptureEngine()
+        await feed([sample(2000), sample(1000), sample(1500)], to: engine)
+        #expect(engine.snapshot().framesPerSecond == 0)
+        // The window restarts at 1000 ms with the frames from there on.
+        await feed([sample(2000)], to: engine)
+        #expect(engine.snapshot().framesPerSecond == 2)
     }
 
     @Test func stallRestartsAutoStopWithoutLosingRecordedFrames() async throws {
@@ -183,6 +322,17 @@ func frames(count: Int, v: Float = 5, i: Float = 1) -> [DeviceEvent] {
         #expect(result!.0 > 10)
         #expect(result!.1 <= 100)
         #expect(result!.2)
+    }
+
+    @Test(arguments: [ProtocolKind.pd, .ufcs])
+    func protocolCaptureExcludesQueuedMessagesFromBeforeStart(_ kind: ProtocolKind) async throws {
+        let engine = await run([
+            .protocolMessage([0x01], uptimeNanoseconds: 999_999_999),
+            .protocolMessage([0x02], uptimeNanoseconds: 1_000_000_000),
+        ], protocolKind: kind)
+        #expect(engine.snapshot().protocolCapture?.messageCount == 1)
+        let log = try #require(engine.stopProtocolCapture())
+        #expect(log.messages == [ProtocolMessage(bytes: [0x02], time: "00:00:00.000")])
     }
 
     @Test func protocolMessagesCarryTimeAndBusValues() async {

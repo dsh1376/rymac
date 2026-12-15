@@ -54,9 +54,13 @@ public enum TimeText {
 
     private static func clockMilliseconds(_ s: Substring) -> Int64? {
         let hms = s.split(separator: ":")
-        guard hms.count == 3, let h = Int64(hms[0]), let m = Int64(hms[1]) else { return nil }
+        // The bound keeps the sum below Int64.max (about 3.7e15 ms at most).
+        let bound: ClosedRange<Int64> = -1_000_000_000...1_000_000_000
+        guard hms.count == 3, let h = Int64(hms[0]), let m = Int64(hms[1]), bound.contains(h), bound.contains(m) else {
+            return nil
+        }
         let sec = hms[2].split(separator: ".")
-        guard let whole = Int64(sec[0]) else { return nil }
+        guard let first = sec.first, let whole = Int64(first), bound.contains(whole) else { return nil }
         var milli: Int64 = 0
         if sec.count == 2 {
             let digits = String(sec[1].prefix(3)).padding(toLength: 3, withPad: "0", startingAt: 0)

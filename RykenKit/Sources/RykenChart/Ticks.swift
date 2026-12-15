@@ -24,7 +24,7 @@ public enum Ticks {
 
     /// Value ticks for a nice range, labelled with just enough decimals.
     public static func values(lo: Double, hi: Double, step: Double) -> [Tick] {
-        guard step > 0 else { return [] }
+        guard step > 0, step.isFinite else { return [] }
         let decimals = Swift.max(0, Int(-floor(log10(step))))
         var out: [Tick] = []
         var v = lo
@@ -67,7 +67,7 @@ public enum Ticks {
             f.dateFormat = step < 1000 ? "HH:mm:ss.SSS" : "HH:mm:ss"
             return f.string(from: startDate.addingTimeInterval(ms / 1000))
         }
-        let total = Int64(ms.rounded())
+        let total = Int64(exactly: ms.rounded()) ?? (ms < 0 ? .min : .max)
         let h = total / 3_600_000, m = total / 60_000 % 60, s = total / 1000 % 60, milli = total % 1000
         if step < 1000 { return String(format: "%d:%02d.%03d", h * 60 + m, s, milli) }
         if h > 0 { return String(format: "%d:%02d:%02d", h, m, s) }

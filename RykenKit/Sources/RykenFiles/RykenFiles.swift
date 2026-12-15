@@ -10,11 +10,13 @@ import RykenProtocol
 ///   also opens.
 /// - `.bin`: 4 byte records, big endian `i16` voltage (mV) and `u16`
 ///   current (mA); the interval comes from a `<n>MS` / `<n>SEC` suffix of the
-///   file name, default 1000 ms.
+///   file name, default 1000 ms (also used for a suffix longer than one day).
 public enum RykenFile {
     public static let xorKey: UInt8 = 0x55
     public static let version = 1
     public static let defaultBinIntervalMs = 1000
+    /// Longest interval read from a file: one day.
+    static let maximumIntervalMs = 86_400_000
 
     public enum ReadError: Error, Equatable, CustomStringConvertible {
         case notUTF8
@@ -69,7 +71,10 @@ public enum RykenFile {
             items = object["data"] as? [Any] ?? []
             title = object["chartTitle"] as? String ?? fallbackTitle
             stats = object["stats"] as? [String: Any]
-            interval = (object["pollInterval"] as? NSNumber)?.intValue ?? interval
+            // Point times without a time text are index × interval; a day at most keeps that in Int64.
+            if let poll = (object["pollInterval"] as? NSNumber)?.intValue, (1...maximumIntervalMs).contains(poll) {
+                interval = poll
+            }
         } else {
             throw .invalidJSON("root is neither object nor array")
         }
@@ -78,15 +83,17 @@ public enum RykenFile {
         var startDate: Date?
         var previousWallTime: Date?
         for case let item as [String: Any] in items {
-            var p = Point(timeMs: 0)
+            var p = Point(timeMs: Int64(rec.count) * Int64(interval))
             switch (item["time"] as? String).flatMap({ TimeText.parse($0, calendar: calendar, after: previousWallTime) }) {
             case .elapsed(let ms)?: p.timeMs = ms
             case .wallClock(let date)?:
                 let start = startDate ?? date
+                // A span that does not fit in Int64 milliseconds keeps the index time.
+                guard let ms = Int64(exactly: (date.timeIntervalSince(start) * 1000).rounded()) else { break }
                 startDate = start
                 previousWallTime = date
-                p.timeMs = Int64((date.timeIntervalSince(start) * 1000).rounded())
-            case nil: p.timeMs = Int64(rec.count) * Int64(interval)
+                p.timeMs = ms
+            case nil: break
             }
             p.voltage = float(item, "voltage")
             p.current = float(item, "current")
@@ -95,7 +102,9 @@ public enum RykenFile {
             p.dMinus = float(item, "d_minus", "dMinus")
             p.cc1 = float(item, "cc1")
             p.cc2 = float(item, "cc2")
-            p.temperature = (item["temperature"] as? NSNumber).map { UInt16(clamping: Int($0.doubleValue.rounded())) }
+            p.temperature = (item["temperature"] as? NSNumber).map {
+                UInt16(Double.minimum(Double.maximum($0.doubleValue.rounded(), 0), Double(UInt16.max)))
+            }
             p.phoneBattery = float(item, "phone_power", "phonePower")
             p.charge = float(item, "charge")
             p.energy = float(item, "energy")
@@ -193,7 +202,7 @@ public enum RykenFile {
         else if upper.hasSuffix("SEC") { (prefix, scale) = (upper.dropLast(3), 1000) }
         else { return defaultBinIntervalMs }
         let digits = prefix.reversed().prefix { $0.isASCII && $0.isNumber }
-        guard let n = Int(String(digits.reversed())) else { return defaultBinIntervalMs }
+        guard let n = Int(String(digits.reversed())), n <= maximumIntervalMs / scale else { return defaultBinIntervalMs }
         return n * scale
     }
 

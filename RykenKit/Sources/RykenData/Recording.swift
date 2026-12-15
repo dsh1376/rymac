@@ -137,7 +137,9 @@ public struct Recording: Sendable {
     /// takes counters and the temperature from the later point.
     public mutating func halveResolution() {
         guard count >= 2 else { return }
-        var merged = Recording(title: title, intervalMs: intervalMs * 2, startDate: startDate, timeStyle: timeStyle)
+        let doubled = intervalMs.multipliedReportingOverflow(by: 2)
+        var merged = Recording(title: title, intervalMs: doubled.overflow ? .max : doubled.partialValue,
+                               startDate: startDate, timeStyle: timeStyle)
         merged.framesRead = framesRead
         merged.elapsedMs = elapsedMs
         merged.reserveCapacity(count / 2 + 1)

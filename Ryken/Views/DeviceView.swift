@@ -59,6 +59,7 @@ struct DeviceView: View {
                 // pages. Recreating them on return delays the first frame.
                 HStack(spacing: 0) {
                     ReadoutColumn(model: model)
+                        .id(model.connectionTraceID)
                         .frame(width: Theme.readoutWidth)
                     Divider()
                     DeviceChart(model: model, isVisible: page == .data)
@@ -326,12 +327,29 @@ private struct ReadoutColumn: View {
     @AppStorage("readoutStyle") private var style = ReadoutStyle.standard.rawValue
 
     var body: some View {
+        GeometryReader { geometry in
+            ScrollView {
+                readouts(compact: geometry.size.height < 580)
+                    .frame(width: geometry.size.width)
+                    .frame(minHeight: geometry.size.height, alignment: .top)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+        }
+        .background(.fill.quinary)
+        .task(id: model.recordingID) {
+            let s = SlowReading(model)
+            slow = s
+            await s.follow(model)
+        }
+    }
+
+    private func readouts(compact: Bool) -> some View {
         let snapshot = slow?.snapshot ?? model.snapshot
         let reading = snapshot.latest
             ?? Reading(voltage: 0, current: 0, dPlus: 0, dMinus: 0, cc1: 0, cc2: 0, temperature: nil, phoneBattery: 0)
         let readoutStyle = ReadoutStyle.selection(for: $style)
-        VStack(alignment: .leading, spacing: 0) {
-            VStack(alignment: .leading, spacing: 10) {
+        return VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: compact ? 5 : 10) {
                 if readoutStyle.wrappedValue == .meter {
                     MeterScreen(reading: reading)
                 } else {
@@ -339,7 +357,7 @@ private struct ReadoutColumn: View {
                     PrimaryReadout(channel: .current, value: reading.current, unit: "A")
                     PrimaryReadout(channel: .power, value: reading.power, unit: "W")
                 }
-                MeterSummary(reading: snapshot.latest, averages: snapshot.averages, maximums: snapshot.maximums)
+                MeterSummary(model: model, snapshot: snapshot)
             }
             .contextMenu {
                 Picker("读数样式", selection: readoutStyle) {
@@ -347,30 +365,24 @@ private struct ReadoutColumn: View {
                 }
                 .pickerStyle(.inline)
             }
-            .padding(.bottom, 10)
+            .padding(.bottom, compact ? 6 : 10)
 
-            Divider().padding(.bottom, 10)
+            Divider().padding(.bottom, compact ? 6 : 10)
 
-            Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: 6) {
+            Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: compact ? 3 : 6) {
                 SecondaryRow("D+", Fmt.millivoltsAsVolts(reading.dPlus), "D−", Fmt.millivoltsAsVolts(reading.dMinus))
                 SecondaryRow("CC1", Fmt.millivoltsAsVolts(reading.cc1), "CC2", Fmt.millivoltsAsVolts(reading.cc2))
                 SecondaryRow("温度", Fmt.temperature(reading.temperature), "电量", String(format: "%.0f %%", reading.phoneBattery))
             }
             .font(.callout)
 
-            Spacer(minLength: 12)
+            Spacer(minLength: compact ? 6 : 12)
 
             SessionBlock(model: model, snapshot: snapshot)
         }
         .padding(.horizontal, 18)
-        .padding(.vertical, 14)
-        .frame(maxHeight: .infinity, alignment: .top)
-        .background(.fill.quinary)
-        .task(id: model.id) {
-            let s = SlowReading(model)
-            slow = s
-            await s.follow(model)
-        }
+        .padding(.vertical, compact ? 8 : 14)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
@@ -452,25 +464,171 @@ private struct MeterTile: View {
 
 /// Compact comparison below the primary readouts.
 private struct MeterSummary: View {
-    let reading: Reading?
-    let averages: CaptureEngine.ElectricalValues?
-    let maximums: CaptureEngine.ElectricalValues?
+    let model: DeviceModel
+    let snapshot: CaptureEngine.Snapshot
+    @State private var showingPeaks = false
+
+    private var stats: CaptureEngine.Statistics? {
+        if model.scope == .connection { return snapshot.connectionStats }
+        return model.isRecording ? snapshot.recording?.stats : model.finished?.stats
+    }
+
+    private var recordingLabel: LocalizedStringKey {
+        model.isRecording || model.finished == nil ? "本次录制" : "上次记录"
+    }
 
     var body: some View {
-        HStack(spacing: 4) {
-            column("MAX", label: "最大", color: Color(red: 0.65, green: 0.23, blue: 0.27),
-                   voltage: maximums?.voltage, current: maximums?.current, power: maximums?.power)
-            column("AVG", label: "平均", color: Color(red: 0.06, green: 0.41, blue: 0.43),
-                   voltage: averages?.voltage, current: averages?.current, power: averages?.power)
-            column("NOW", label: "实时", color: Color(red: 0.18, green: 0.34, blue: 0.69),
-                   voltage: reading?.voltage, current: reading?.current, power: reading?.power)
+        let averages = stats?.averages
+        let maximums = stats?.maximums
+        let reading = snapshot.latest
+        VStack(spacing: 6) {
+            HStack(spacing: 6) {
+                HStack(spacing: 0) {
+                    scopeButton(.connection, label: "本次连接")
+                    scopeButton(.recording, label: recordingLabel)
+                        .disabled(!model.isRecording && model.finished == nil)
+                }
+                .padding(2)
+                .background(.fill.tertiary, in: RoundedRectangle(cornerRadius: 6))
+                .accessibilityElement(children: .contain)
+                .accessibilityLabel("统计范围")
+                Button { showingPeaks.toggle() } label: {
+                    Image(systemName: "waveform.path")
+                        .font(.callout.weight(.medium))
+                        .frame(width: 24, height: 24)
+                        .background(.fill.tertiary, in: RoundedRectangle(cornerRadius: 6))
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .help("查看并定位瞬时峰值")
+                .accessibilityLabel("瞬时峰值")
+                .disabled(stats?.peaks == nil)
+                .popover(isPresented: $showingPeaks, arrowEdge: .trailing) {
+                    if let peaks = stats?.peaks {
+                        VStack(alignment: .leading, spacing: 10) {
+                            HStack {
+                                Text("瞬时峰值").font(.headline)
+                                Spacer()
+                                Text(model.scope == .connection ? "本次连接" : recordingLabel)
+                                    .foregroundStyle(.secondary)
+                            }
+                            peakRow(.voltage, peaks.voltage)
+                            Divider()
+                            peakRow(.current, peaks.current)
+                            Divider()
+                            peakRow(.power, peaks.power)
+                        }
+                        .frame(width: 280)
+                        .padding()
+                    }
+                }
+            }
+            HStack(spacing: 4) {
+                column("MAX", label: "最大", color: Color(red: 0.65, green: 0.23, blue: 0.27)) {
+                    maximum(.voltage, maximums?.voltage, stats?.peaks?.voltage)
+                    Divider().padding(.horizontal, 5)
+                    maximum(.current, maximums?.current, stats?.peaks?.current)
+                    Divider().padding(.horizontal, 5)
+                    maximum(.power, maximums?.power, stats?.peaks?.power)
+                }
+                column("AVG", label: "平均", color: Color(red: 0.06, green: 0.41, blue: 0.43)) {
+                    values(averages?.voltage, averages?.current, averages?.power)
+                }
+                .help("按测量帧的时间间隔加权平均")
+                column("NOW", label: "实时", color: Color(red: 0.18, green: 0.34, blue: 0.69)) {
+                    values(reading?.voltage, reading?.current, reading?.power)
+                }
+            }
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel(model.scope == .connection ? "本次连接" : recordingLabel)
         }
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel("本次连接")
+    }
+
+    private func scopeButton(_ scope: DeviceModel.Scope, label: LocalizedStringKey) -> some View {
+        let selected = model.scope == scope
+        return Button { model.scope = scope } label: {
+            Text(label)
+                .font(.caption.weight(.medium))
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .foregroundStyle(selected ? Color.white : .primary)
+                .padding(.horizontal, 3)
+                .frame(maxWidth: .infinity, minHeight: 20)
+                .background(selected ? Color.accentColor : .clear, in: RoundedRectangle(cornerRadius: Theme.Radius.chip))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    private func peakRow(_ channel: Channel, _ peak: CaptureEngine.Peak) -> some View {
+        let frame = peak.reading
+        let value = channel == .voltage ? frame.voltage : channel == .current ? frame.current : frame.power
+        return Button {
+            showingPeaks = false
+            locate(channel, value: value, timeMs: peak.timeMs, isPeak: true)
+        } label: {
+            VStack(alignment: .leading, spacing: 4) {
+                HStack {
+                    Text(channel.label).foregroundStyle(channel.color)
+                    Text(channel.format(value)).fontWeight(.semibold)
+                    Spacer()
+                    Text(Fmt.elapsed(peak.timeMs)).font(.caption)
+                    Image(systemName: "scope").foregroundStyle(Color.accentColor)
+                }
+                Text(verbatim: "\(Fmt.volts(frame.voltage))   \(Fmt.amps(frame.current))   \(Fmt.watts(frame.power))")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            .monospacedDigit()
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help("在图表中定位")
+    }
+
+    private func locate(_ channel: Channel, value: Float, timeMs: Int64, isPeak: Bool) {
+        guard let stats else { return }
+        model.chartFocus = ChartMarker(channel: channel, value: value, timeMs: timeMs,
+                                       intervalMs: stats.intervalMs, isPeak: isPeak)
+    }
+
+    @ViewBuilder
+    private func maximum(_ channel: Channel, _ point: CaptureEngine.Maximum?, _ peak: CaptureEngine.Peak?) -> some View {
+        if let point, let peak, let stats {
+            let r = peak.reading
+            let sample = channel == .voltage ? r.voltage : channel == .current ? r.current : r.power
+            let curve = String(localized: "曲线最大值")
+            let raw = String(localized: "瞬时峰值")
+            let action = String(localized: "在图表中定位")
+            Button { locate(channel, value: point.value, timeMs: point.timeMs, isPeak: false) } label: {
+                value(point.value, channel: channel, unit: channel.unit).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .help(Text(verbatim: """
+            \(curve)   \(channel.format(point.value))   ·   \(stats.intervalMs) ms
+            \(Fmt.elapsed(point.timeMs))
+
+            \(raw)   \(channel.format(sample))
+            \(Fmt.elapsed(peak.timeMs))   ·   \(Fmt.volts(r.voltage))   \(Fmt.amps(r.current))
+
+            \(action)
+            """))
+        } else {
+            value(nil, channel: channel, unit: channel.unit)
+        }
+    }
+
+    @ViewBuilder
+    private func values(_ voltage: Float?, _ current: Float?, _ power: Float?) -> some View {
+        value(voltage, channel: .voltage, unit: "V")
+        Divider().padding(.horizontal, 5)
+        value(current, channel: .current, unit: "A")
+        Divider().padding(.horizontal, 5)
+        value(power, channel: .power, unit: "W")
     }
 
     private func column(_ title: String, label: LocalizedStringKey, color: Color,
-                        voltage: Float?, current: Float?, power: Float?) -> some View {
+                        @ViewBuilder content: () -> some View) -> some View {
         VStack(spacing: 2) {
             Text(verbatim: title)
                 .font(.caption2.weight(.semibold))
@@ -479,11 +637,7 @@ private struct MeterSummary: View {
                 .padding(.vertical, 2)
                 .background(color, in: RoundedRectangle(cornerRadius: Theme.Radius.chip))
                 .accessibilityHidden(true)
-            value(voltage, channel: .voltage, unit: "V")
-            Divider().padding(.horizontal, 5)
-            value(current, channel: .current, unit: "A")
-            Divider().padding(.horizontal, 5)
-            value(power, channel: .power, unit: "W")
+            content()
         }
         .padding(2)
         .background(.fill.tertiary, in: RoundedRectangle(cornerRadius: Theme.Radius.panel))
@@ -542,10 +696,13 @@ private struct SessionBlock: View {
                 }
                 facts(points: s.pointCount, ms: s.elapsedMs, charge: s.charge, energy: s.energy)
             } else if let last = model.lastRecording {
-                Text("上次记录").font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
+                HStack {
+                    Text("上次记录").font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
+                    Spacer(minLength: 4)
+                    ExportButton(document: RykenDocument(.recording(last))).controlSize(.small)
+                }
                 let end = last.isEmpty ? nil : last[last.count - 1]
                 facts(points: last.count, ms: last.elapsedMs, charge: end?.charge ?? 0, energy: end?.energy ?? 0)
-                ExportButton(document: RykenDocument(.recording(last)))
             }
             if let error = model.commandError {
                 Label(error, systemImage: "exclamationmark.triangle.fill")
@@ -630,7 +787,7 @@ private struct OfflineExportRow: View {
 
 // MARK: Chart
 
-/// The current connection's chart, independent of recording.
+/// The selected trace shares its time origin and points with MAX.
 private struct DeviceChart: View {
     let model: DeviceModel
     let isVisible: Bool
@@ -643,9 +800,24 @@ private struct DeviceChart: View {
     }
 
     var body: some View {
-        if let update = model.chartUpdate {
-            ChartView(source: .live(model.engine), version: update.pointCount, dataEndMs: Double(update.lastPointMs),
-                      startDate: wallClock ? update.startDate : nil, isVisible: isVisible, channels: channels)
+        switch model.scope {
+        case .connection:
+            let update = model.chartUpdate
+            ChartView(source: .live(model.engine), version: update?.pointCount ?? 0,
+                      dataEndMs: Double(update?.lastPointMs ?? 0),
+                      startDate: wallClock ? update?.startDate : nil, isVisible: isVisible,
+                      focus: model.chartFocus, resetConnection: model.resetConnectionTrace, channels: channels)
+                .id(model.connectionTraceID)
+        case .recording:
+            let active = model.recordingUpdate
+            let finished = active == nil ? model.lastRecording : nil
+            let date = finished?.timeStyle == .wallClock ? finished?.startDate : nil
+            ChartView(source: .recording(model.engine, finished: finished),
+                      version: active?.pointCount ?? finished?.count ?? 0,
+                      dataEndMs: Double(active?.lastPointMs ?? finished?.time.last ?? 0),
+                      startDate: active?.startDate ?? date, isVisible: isVisible,
+                      focus: model.chartFocus, channels: channels)
+                .id(model.recordingID)
         }
     }
 }

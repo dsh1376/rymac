@@ -3,16 +3,35 @@ import RykenCapture
 import RykenChart
 import RykenData
 
+struct ChartMarker: Equatable, Identifiable {
+    let id = UUID()
+    let channel: Channel
+    let value: Float
+    let timeMs: Int64
+    let intervalMs: Int
+    let isPeak: Bool
+}
+
 /// Where a chart gets its points.
 enum ChartSource {
     /// The current connection's measurements, read under the engine's lock on each draw.
     case live(CaptureEngine)
+    case recording(CaptureEngine, finished: Recording?)
     /// A finished recording with prebuilt pyramids.
     case document(ChartData)
 
-    func withData<T>(_ body: (ChartData) -> T) -> T? {
+    var followsLatest: Bool {
+        switch self {
+        case .live, .recording(_, nil): true
+        default: false
+        }
+    }
+
+    func withData<T>(index: RecordingIndex, channels: [Channel], _ body: (ChartData) -> T) -> T? {
         switch self {
         case .live(let engine): engine.withLiveTrace { trace, pyr in body(ChartData(recording: trace, pyramids: pyr)) }
+        case .recording(let engine, let finished):
+            (finished ?? engine.recordingPoints()).map { body(index.data(for: $0, channels: channels)) }
         case .document(let data): body(data)
         }
     }
@@ -144,7 +163,13 @@ struct ChartView: View {
     let dataEndMs: Double
     var startDate: Date?
     var isVisible = true
+    var focus: ChartMarker?
+    var resetConnection: (() -> Void)?
     @Binding var channels: [Channel]
+
+    @State private var confirmingReset = false
+    @State private var index = RecordingIndex()
+    @State private var marker: ChartMarker?
 
     @State private var viewportState = Viewport()
     @State private var hoverX: CGFloat?
@@ -168,8 +193,20 @@ struct ChartView: View {
             HStack(spacing: 8) {
                 ChannelPicker(selected: $channels)
                 Spacer(minLength: 8)
-                if case .live = source {
+                if let resetConnection {
+                    ChartTool(title: String(localized: "重置连接曲线和统计"), symbol: "arrow.clockwise", on: false) {
+                        confirmingReset = true
+                    }
+                    .alert("重置连接曲线？", isPresented: $confirmingReset) {
+                        Button("取消", role: .cancel) {}
+                        Button("重置", role: .destructive, action: resetConnection)
+                    } message: {
+                        Text("将清空本次连接的曲线、最大值、平均值和瞬时峰值。正在录制的数据和上次记录均会保留。")
+                    }
+                }
+                if source.followsLatest {
                     ChartTool(title: String(localized: "跟随最新"), symbol: "arrow.right.to.line", on: viewport.mode == .latest) {
+                        marker = nil
                         viewport.toggleFollow(dataEndMs: dataEndMs)
                     }
                 }
@@ -185,7 +222,7 @@ struct ChartView: View {
                     }
                     ChartInteraction(onScroll: scrolled, onMagnify: magnified, onPan: panned, onSelect: selected,
                                      onHover: { hoverX = $0?.x }, onDoubleClick: showEntireRecording,
-                                     onClick: { selection = nil })
+                                     onClick: { selection = nil; marker = nil })
                 }
                 .onAppear { size = geo.size }
                 .onChange(of: geo.size) { _, s in size = s }
@@ -193,10 +230,46 @@ struct ChartView: View {
             .help("拖动平移，滚轮或捏合缩放，按住 ⇧ 拖动选择区间，双击显示全部")
             .background(.background, in: RoundedRectangle(cornerRadius: Theme.Radius.panel))
             .overlay(RoundedRectangle(cornerRadius: Theme.Radius.panel).strokeBorder(.separator, lineWidth: 0.5))
+            if let marker {
+                HStack(spacing: 8) {
+                    Image(systemName: marker.isPeak ? "bolt.fill" : "circle.fill")
+                        .foregroundStyle(marker.channel.color)
+                    Text(marker.isPeak ? "瞬时峰值" : "曲线最大值")
+                    Text(marker.channel.label)
+                    Text(marker.channel.format(marker.value)).fontWeight(.semibold)
+                    Text(timeLabel(marker.timeMs)).foregroundStyle(.secondary)
+                    Spacer(minLength: 0)
+                    Button { self.marker = nil } label: { Image(systemName: "xmark.circle.fill") }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("清除标记")
+                }
+                .font(.caption.monospacedDigit())
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .padding(.horizontal, 8)
+                .frame(height: Theme.controlHeight)
+                .background(.fill.quaternary, in: RoundedRectangle(cornerRadius: Theme.Radius.chip))
+            }
             if let stats = selectionStats {
                 SelectionStatsView(stats: stats, channels: channels)
             }
         }
+        .onChange(of: focus, initial: true) { _, target in
+            guard let target else { marker = nil; return }
+            if !channels.contains(target.channel) { channels.append(target.channel) }
+            marker = target
+            hoverX = nil
+            selection = nil
+            viewport.focus(at: Double(target.timeMs), intervalMs: target.intervalMs, dataEndMs: dataEndMs)
+        }
+        .onChange(of: channels) { _, current in
+            if let marker, !current.contains(marker.channel) { self.marker = nil }
+        }
+    }
+
+    private func timeLabel(_ ms: Int64) -> String {
+        startDate.map { TimeText.wallClock($0.addingTimeInterval(Double(ms) / 1000)) }
+            ?? TimeText.elapsed(milliseconds: ms)
     }
 
     private var plotWidth: Double { max(Double(size.width - Self.insets.leading - Self.insets.trailing), 1) }
@@ -204,6 +277,7 @@ struct ChartView: View {
     // MARK: Input
 
     private func showEntireRecording() {
+        marker = nil
         viewport.fit(dataEndMs: dataEndMs)
         selection = nil
     }
@@ -249,7 +323,7 @@ struct ChartView: View {
 
     private var selectionStats: RangeStats? {
         guard let selection else { return nil }
-        return source.withData { data in
+        return source.withData(index: index, channels: channels) { data in
             let lo = data.index(atOrAfter: selection.start)
             let hi = data.index(atOrAfter: selection.end + 0.001)
             return RangeStats.compute(data, range: lo..<hi, channels: channels)
@@ -262,12 +336,14 @@ struct ChartView: View {
         let plot = CGRect(x: Self.insets.leading, y: Self.insets.top,
                           width: max(size.width - Self.insets.leading - Self.insets.trailing, 1),
                           height: max(size.height - Self.insets.top - Self.insets.bottom, 1))
-        let drawn = source.withData { data -> Bool in
-            guard !data.isEmpty, !channels.isEmpty else { return false }
+        let drawn = source.withData(index: index, channels: channels) { data -> Bool in
             let vp = viewport
+            let visibleMarker = marker.flatMap { (vp.startMs...vp.endMs).contains(Double($0.timeMs)) ? $0 : nil }
+            guard !channels.isEmpty, !data.isEmpty || visibleMarker != nil else { return false }
             let visible = data.indexRange(startMs: vp.startMs, endMs: vp.endMs)
             let buckets = Int(plot.width)
-            let lanes = LanePlanner.layout(channels: channels, data: data, visible: visible, plot: plot, gap: 26, maxBuckets: buckets)
+            let lanes = LanePlanner.layout(channels: channels, data: data, visible: visible, plot: plot, gap: 26,
+                                           maxBuckets: buckets, marker: visibleMarker.map { ($0.channel, $0.value) })
             drawTimeAxis(ctx, plot: plot, viewport: vp)
             if let selection { drawSelection(ctx, plot: plot, viewport: vp, selection: selection) }
             for lane in lanes {
@@ -281,6 +357,24 @@ struct ChartView: View {
                     }
                     clipped.stroke(path, with: .color(c.color), style: StrokeStyle(lineWidth: 1.5, lineJoin: .round))
                 }
+            }
+            if let m = visibleMarker, let lane = lanes.first(where: { $0.channels.contains(m.channel) }) {
+                let x = plot.minX + CGFloat(vp.x(forMs: Double(m.timeMs), width: plot.width))
+                let y = lane.y(m.value)
+                var line = Path()
+                line.move(to: CGPoint(x: x, y: plot.minY))
+                line.addLine(to: CGPoint(x: x, y: plot.maxY))
+                ctx.stroke(line, with: .color(m.channel.color), style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
+                let box = CGRect(x: x - 5, y: y - 5, width: 10, height: 10)
+                var symbol = Path(ellipseIn: box)
+                if m.isPeak {
+                    symbol = Path()
+                    symbol.addLines([CGPoint(x: x, y: y - 6), CGPoint(x: x + 6, y: y),
+                                     CGPoint(x: x, y: y + 6), CGPoint(x: x - 6, y: y)])
+                    symbol.closeSubpath()
+                }
+                ctx.fill(symbol, with: .color(m.channel.color))
+                ctx.stroke(symbol, with: .color(.white), lineWidth: 1.5)
             }
             if let hoverX { drawHover(ctx, data: data, lanes: lanes, plot: plot, viewport: vp, x: hoverX) }
             return true
@@ -350,8 +444,7 @@ struct ChartView: View {
             }
         }
         let ms = data.timeMs(i)
-        let time = startDate.map { TimeText.wallClock($0.addingTimeInterval(Double(ms) / 1000)) }
-            ?? TimeText.elapsed(milliseconds: ms)
+        let time = timeLabel(ms)
         // Tooltip: time on top, then one row per channel with the value right-aligned.
         let width: CGFloat = 168, rowH: CGFloat = 16
         let tipX = px + 12 + width > plot.maxX ? px - 12 - width : px + 12

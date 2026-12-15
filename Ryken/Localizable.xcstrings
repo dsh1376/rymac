@@ -933,6 +933,16 @@
         }
       }
     },
+    "在图表中定位": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Locate on chart"
+          }
+        }
+      }
+    },
     "在新窗口中打开": {
       "localizations": {
         "en": {
@@ -1049,6 +1059,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Export Failed"
+          }
+        }
+      }
+    },
+    "将清空本次连接的曲线、最大值、平均值和瞬时峰值。正在录制的数据和上次记录均会保留。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This clears the connection chart, maximums, averages, and instantaneous peaks. Both the current and last recordings are preserved."
           }
         }
       }
@@ -1295,6 +1315,16 @@
         }
       }
     },
+    "按测量帧的时间间隔加权平均": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Average weighted by time between readings"
+          }
+        }
+      }
+    },
     "接上%@充电器和用电设备后开始抓包": {
       "localizations": {
         "en": {
@@ -1535,6 +1565,16 @@
         }
       }
     },
+    "曲线最大值": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chart maximum"
+          }
+        }
+      }
+    },
     "曲线组合": {
       "localizations": {
         "en": {
@@ -1575,12 +1615,22 @@
         }
       }
     },
+    "本次录制": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recording"
+          }
+        }
+      }
+    },
     "本次连接": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This Connection"
+            "value": "Connection"
           }
         }
       }
@@ -1621,6 +1671,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Condition"
+          }
+        }
+      }
+    },
+    "查看并定位瞬时峰值": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "View and locate instantaneous peaks"
           }
         }
       }
@@ -1721,6 +1781,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Message"
+          }
+        }
+      }
+    },
+    "清除标记": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear marker"
           }
         }
       }
@@ -1861,6 +1931,16 @@
         }
       }
     },
+    "瞬时峰值": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instantaneous peak"
+          }
+        }
+      }
+    },
     "秒": {
       "localizations": {
         "en": {
@@ -1983,6 +2063,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cable"
+          }
+        }
+      }
+    },
+    "统计范围": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Statistics range"
           }
         }
       }
@@ -2365,6 +2455,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "It connects again automatically when plugged back in."
+          }
+        }
+      }
+    },
+    "重置": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset"
+          }
+        }
+      }
+    },
+    "重置连接曲线和统计": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset connection chart and statistics"
+          }
+        }
+      }
+    },
+    "重置连接曲线？": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset the connection chart?"
           }
         }
       }

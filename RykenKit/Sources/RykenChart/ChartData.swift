@@ -89,3 +89,37 @@ public struct ChartData: Sendable {
         return ms - Double(recording.time[i - 1]) <= Double(recording.time[i]) - ms ? i - 1 : i
     }
 }
+
+/// One append-only recording. Index only the channels in the current plot.
+/// Retain the index across draws without retaining the recorder's column buffers.
+public final class RecordingIndex {
+    private var intervalMs: Int?
+    private var pyramids: [Channel: MinMaxPyramid] = [:]
+
+    public init() {}
+
+    public func data(for recording: Recording, channels: [Channel]) -> ChartData {
+        if intervalMs != recording.intervalMs {
+            pyramids.removeAll()
+            intervalMs = recording.intervalMs
+        }
+        let required = Set(channels.map { $0 == .energyShare ? Channel.energy : $0 })
+        for key in pyramids.keys where !required.contains(key) { pyramids[key] = nil }
+        for channel in required {
+            if pyramids[channel] == nil || pyramids[channel]!.count > recording.count {
+                pyramids[channel] = MinMaxPyramid(recording.values(channel))
+                continue
+            }
+            let start = pyramids[channel]!.count
+            guard start < recording.count else { continue }
+            if channel == .temperature {
+                for raw in recording.temperatureRaw[start...] {
+                    pyramids[channel]!.append(raw == Recording.noTemperature ? .nan : Float(raw))
+                }
+            } else {
+                for value in recording.columns[channel]![start...] { pyramids[channel]!.append(value) }
+            }
+        }
+        return ChartData(recording: recording, pyramids: pyramids)
+    }
+}

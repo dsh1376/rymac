@@ -83,6 +83,17 @@ let fixtures = URL(fileURLWithPath: #filePath).deletingLastPathComponent().delet
         #expect(reopened.time == [0, 1000])
     }
 
+    @Test func outOfRangeNumbersAndTimesFallBack() throws {
+        let json = #"{"pollInterval":9223372036854775807,"data":["#
+            + #"{"time":"2026-01-01 00:00:00.000","temperature":-1e19},"#
+            + #"{"time":"999999999-01-01 00:00:00.000","temperature":1e300},"#
+            + #"{"time":"9223372036854775807:00:00.000"},{}]}"#
+        let rec = try RykenFile.readRecording(Data(json.utf8), fallbackTitle: "x")
+        #expect(rec.intervalMs == 200)
+        #expect(rec.time == [0, 200, 400, 600])
+        #expect(rec[0].temperature == 0)
+    }
+
     @Test func randomBytesAreADecodeError() {
         #expect(throws: RykenFile.ReadError.notUTF8) {
             try RykenFile.readRecording(Data([0xC3, 0x28 ^ 0x55, 0xFF, 0xFE].map { $0 ^ 0x55 }), fallbackTitle: "x")
@@ -114,6 +125,15 @@ let fixtures = URL(fileURLWithPath: #filePath).deletingLastPathComponent().delet
         #expect(RykenFile.binIntervalMs(stem: "LOG2SEC") == 2000)
         #expect(RykenFile.binIntervalMs(stem: "plain") == 1000)
         #expect(RykenFile.binIntervalMs(stem: "noDigitsMS") == 1000)
+        #expect(RykenFile.binIntervalMs(stem: "86400SEC") == 86_400_000)
+    }
+
+    @Test func binIntervalLongerThanADayUsesTheDefault() {
+        #expect(RykenFile.binIntervalMs(stem: "9223372036854775807SEC") == 1000)
+        #expect(RykenFile.binIntervalMs(stem: "86401SEC") == 1000)
+        let interval = RykenFile.binIntervalMs(stem: "9223372036854775807MS")
+        #expect(interval == 1000)
+        #expect(RykenFile.readBin(Data(count: 12), title: "t", intervalMs: interval).time == [0, 1000, 2000])
     }
 
     @Test func binRecordsDecodeAndAccumulate() {

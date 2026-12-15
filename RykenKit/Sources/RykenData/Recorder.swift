@@ -40,6 +40,8 @@ public struct Recorder: Sendable {
     /// Ah and Wh through the latest frame, including the open bin.
     package private(set) var charge: Double = 0
     package private(set) var energy: Double = 0
+    package private(set) var integratedMs: Int64 = 0
+    package private(set) var voltHours: Double = 0
     private var conditionSinceMs: Int64?
 
     /// Largest gap between frames that counts toward charge and energy.
@@ -63,7 +65,10 @@ public struct Recorder: Sendable {
         if let last = lastFrameMs {
             let gap = ms - last
             if gap > Self.maxIntegrationGapMs { resetAutoStopTimer() }
-            let hours = Double(min(gap, Self.maxIntegrationGapMs)) / 3_600_000
+            let duration = min(gap, Self.maxIntegrationGapMs)
+            integratedMs += duration
+            let hours = Double(duration) / 3_600_000
+            voltHours += Double(m.voltage) * hours
             charge += Double(m.current) * hours
             energy += Double(m.power) * hours
         }
@@ -97,7 +102,8 @@ public struct Recorder: Sendable {
         binStart = nil
         if recording.byteCount > byteLimit {
             recording.halveResolution()
-            binMs *= 2
+            let doubled = binMs.multipliedReportingOverflow(by: 2)
+            binMs = doubled.overflow ? .max : doubled.partialValue
         }
         return true
     }

@@ -15,6 +15,18 @@ func reading(v: Float = 5, i: Float = 1, temperature: UInt16? = 30) -> Reading {
         #expect(TimeText.parse("garbage") == nil)
     }
 
+    @Test func clockFieldsThatOverflowAreRejected() {
+        #expect(TimeText.parse("9223372036854775807:00:00.000") == nil)
+        #expect(TimeText.parse("0:0:9223372036854775807") == nil)
+        #expect(TimeText.parse("2026-01-01 9223372036854775807:00:00") == nil)
+        #expect(TimeText.parse("1000000000:00:00.000") == .elapsed(milliseconds: 3_600_000_000_000_000))
+    }
+
+    @Test func secondsWithoutDigitsAreRejected() {
+        #expect(TimeText.parse("1:2:.") == nil)
+        #expect(TimeText.parse("2026-01-01 1:2:..") == nil)
+    }
+
     @Test func wallClockRoundTrip() {
         var cal = Calendar(identifier: .gregorian)
         cal.timeZone = TimeZone(identifier: "Asia/Shanghai")!
@@ -119,6 +131,21 @@ func reading(v: Float = 5, i: Float = 1, temperature: UInt16? = 30) -> Reading {
         #expect(r.recording.byteCount <= 54 * 300)
         #expect(r.recording.time.first == 0)
         #expect((r.recording.time.last ?? 0) > 9000)
+    }
+
+    @Test func halvingTheLongestIntervalKeepsItAtTheMaximum() {
+        var rec = Recording(intervalMs: .max)
+        rec.append(Point(timeMs: 0))
+        rec.append(Point(timeMs: 1))
+        rec.halveResolution()
+        #expect(rec.intervalMs == .max)
+        #expect(rec.time == [0])
+
+        var r = Recorder(intervalMs: .max, byteLimit: 0)
+        r.add(reading(), atMs: 0)
+        r.finish()
+        #expect(r.recording.intervalMs == .max)
+        #expect(r.recording.count == 1)
     }
 
     @Test func timestampsStayOrderedWhenBinWidthChanges() {

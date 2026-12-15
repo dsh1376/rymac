@@ -115,7 +115,8 @@ public enum LanePlanner {
     /// Splits `plot` into one lane per unit in channel order, with `gap`
     /// points between lanes, and fits each lane's y axis to the visible data.
     public static func layout(channels: [Channel], data: ChartData, visible: Range<Int>, plot: CGRect,
-                              gap: CGFloat = 14, maxBuckets: Int) -> [LaneLayout] {
+                              gap: CGFloat = 14, maxBuckets: Int,
+                              marker: (channel: Channel, value: Float)? = nil) -> [LaneLayout] {
         var lanes: [Lane] = []
         var members: [Lane: [Channel]] = [:]
         for c in channels {
@@ -132,6 +133,10 @@ public enum LanePlanner {
                 for b in data.buckets(c, in: visible, maxBuckets: maxBuckets) where !b.min.isNaN {
                     lo = min(lo, Double(b.min)); hi = max(hi, Double(b.max))
                 }
+            }
+            if let marker, members[lane]!.contains(marker.channel) {
+                lo = min(lo, Double(marker.value))
+                hi = max(hi, Double(marker.value))
             }
             if lo > hi { lo = 0; hi = lane.minimumSpan }
             if lane == .percent { lo = min(lo, 0); hi = max(hi, 100) }

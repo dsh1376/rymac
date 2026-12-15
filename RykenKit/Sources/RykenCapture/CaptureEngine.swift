@@ -12,6 +12,8 @@ import RykenProtocol
 /// frame, and the chart reads point data inside `withLiveTrace`, so a frame
 /// costs one lock and no main-actor work.
 public final class CaptureEngine: @unchecked Sendable {
+    private static let liveIntervalMs = 100
+
     /// Channels that get an LOD pyramid. `energyShare` depends on the last
     /// point, so the chart computes it from `energy`.
     public static let plottedChannels: [Channel] = Channel.allCases.filter { $0 != .energyShare }
@@ -34,6 +36,11 @@ public final class CaptureEngine: @unchecked Sendable {
         public var energy: Float
         /// The auto-stop condition held; the recorder takes no more frames.
         public var autoStopped: Bool
+        public let stats: Statistics
+
+        public var chart: LiveTraceStatus {
+            LiveTraceStatus(pointCount: pointCount, lastPointMs: lastPointMs, startDate: wallClockStart)
+        }
     }
 
     public struct ProtocolStatus: Sendable, Equatable {
@@ -48,12 +55,76 @@ public final class CaptureEngine: @unchecked Sendable {
         public let power: Float
     }
 
+    public struct Channels<Value: Sendable & Equatable>: Sendable, Equatable {
+        public fileprivate(set) var voltage: Value
+        public fileprivate(set) var current: Value
+        public fileprivate(set) var power: Value
+    }
+
+    public struct Maximum: Sendable, Equatable {
+        public let value: Float
+        public let timeMs: Int64
+    }
+
+    public struct Peak: Sendable, Equatable {
+        public let reading: Reading
+        public let timeMs: Int64
+    }
+
+    /// Times are relative to this trace. Ties keep the first occurrence.
+    public struct Statistics: Sendable, Equatable {
+        public fileprivate(set) var intervalMs: Int
+        public fileprivate(set) var maximums: Channels<Maximum>?
+        public fileprivate(set) var peaks: Channels<Peak>?
+        public fileprivate(set) var averages: ElectricalValues?
+
+        fileprivate mutating func include(_ point: Point) {
+            let v = Maximum(value: point.voltage, timeMs: point.timeMs)
+            let i = Maximum(value: point.current, timeMs: point.timeMs)
+            let p = Maximum(value: point.power, timeMs: point.timeMs)
+            guard let previous = maximums else {
+                maximums = Channels(voltage: v, current: i, power: p)
+                return
+            }
+            if v.value > previous.voltage.value { maximums?.voltage = v }
+            if i.value > previous.current.value { maximums?.current = i }
+            if p.value > previous.power.value { maximums?.power = p }
+        }
+
+        fileprivate mutating func include(_ frame: Peak, recorder: Recorder) {
+            let r = frame.reading
+            if let previous = peaks {
+                if r.voltage > previous.voltage.reading.voltage { peaks?.voltage = frame }
+                if r.current > previous.current.reading.current { peaks?.current = frame }
+                if r.power > previous.power.reading.power { peaks?.power = frame }
+            } else {
+                peaks = Channels(voltage: frame, current: frame, power: frame)
+            }
+            let hours = Double(recorder.integratedMs) / 3_600_000
+            averages = hours > 0
+                ? ElectricalValues(voltage: Float(recorder.voltHours / hours), current: Float(recorder.charge / hours),
+                                   power: Float(recorder.energy / hours))
+                : ElectricalValues(voltage: r.voltage, current: r.current, power: r.power)
+        }
+    }
+
+    public struct FinishedRecording: Sendable {
+        public let recording: Recording
+        public let stats: Statistics
+    }
+
     public struct Snapshot: Sendable, Equatable {
         public var latest: Reading?
-        /// Means of the measurement frames received during this connection.
+        /// Unweighted means since connection or the last chart reset.
         public var averages: ElectricalValues?
-        /// Highest measured value of each quantity during this connection.
-        public var maximums: ElectricalValues?
+        /// Raw peaks since connection or the last chart reset.
+        public var maximums: ElectricalValues? {
+            connectionStats.peaks.map {
+                ElectricalValues(voltage: $0.voltage.reading.voltage, current: $0.current.reading.current,
+                                 power: $0.power.reading.power)
+            }
+        }
+        public var connectionStats = Statistics(intervalMs: CaptureEngine.liveIntervalMs)
         public var liveTrace: LiveTraceStatus?
         /// Measurement frames received in the last full second.
         public var framesPerSecond: Int = 0
@@ -70,21 +141,50 @@ public final class CaptureEngine: @unchecked Sendable {
     struct Trace {
         var recorder: Recorder
         let startNs: UInt64
-        var pyramids = Dictionary(uniqueKeysWithValues: plottedChannels.map { ($0, MinMaxPyramid()) })
+        var stats: Statistics
+
+        init(recorder: Recorder, startNs: UInt64) {
+            self.recorder = recorder
+            self.startNs = startNs
+            stats = Statistics(intervalMs: recorder.recording.intervalMs)
+        }
 
         @discardableResult
         mutating func add(_ reading: Reading, at ns: UInt64) -> Bool {
-            guard ns >= startNs else { return false }
+            guard ns >= startNs, !recorder.stopped else { return false }
             let ms = Int64((ns - startNs) / 1_000_000)
-            guard recorder.add(reading, atMs: ms) else { return false }
-            appendToPyramids(recorder.recording, to: &pyramids)
-            return true
+            let count = recorder.recording.count
+            let appended = recorder.add(reading, atMs: ms)
+            stats.include(Peak(reading: reading, timeMs: ms), recorder: recorder)
+            if appended { updateMaximums(from: count) }
+            return appended
+        }
+
+        // Auto-stop can flush two bins. Merging replaces all prior point values.
+        mutating func updateMaximums(from count: Int) {
+            let rec = recorder.recording
+            var start = count
+            if stats.intervalMs != rec.intervalMs {
+                stats.intervalMs = rec.intervalMs
+                stats.maximums = nil
+                start = 0
+            }
+            for index in start..<rec.count { stats.include(rec[index]) }
+        }
+
+        mutating func finish() -> FinishedRecording {
+            let count = recorder.recording.count
+            recorder.finish()
+            updateMaximums(from: count)
+            return FinishedRecording(recording: recorder.recording, stats: stats)
         }
     }
 
     struct State {
         var snapshot = Snapshot()
         var liveTrace: Trace?
+        var liveResetNs: UInt64 = 0
+        var livePyramids = Dictionary(uniqueKeysWithValues: plottedChannels.map { ($0, MinMaxPyramid()) })
         var recording: Trace?
         var liveVoltageSum: Double = 0
         var liveCurrentSum: Double = 0
@@ -113,7 +213,25 @@ public final class CaptureEngine: @unchecked Sendable {
 
     /// Read the in-memory chart for this connection. Keep `body` short.
     public func withLiveTrace<T>(_ body: (Recording, [Channel: MinMaxPyramid]) -> T) -> T? {
-        state.withLockUnchecked { s in s.liveTrace.map { body($0.recorder.recording, $0.pyramids) } }
+        state.withLockUnchecked { s in s.liveTrace.map { body($0.recorder.recording, s.livePyramids) } }
+    }
+
+    /// Keep NOW and both capture streams. Queued frames still belong to the
+    /// recording, but the connection chart starts at the first post-reset frame.
+    public func resetConnectionTrace(at ns: UInt64 = uptimeNanoseconds()) {
+        state.withLock { s in
+            s.liveResetNs = ns
+            s.liveTrace = nil
+            s.livePyramids = Dictionary(uniqueKeysWithValues: Self.plottedChannels.map { ($0, MinMaxPyramid()) })
+            s.liveVoltageSum = 0
+            s.liveCurrentSum = 0
+            s.livePowerSum = 0
+            s.liveReadingCount = 0
+            s.snapshot.liveTrace = nil
+            s.snapshot.averages = nil
+            s.snapshot.connectionStats = Statistics(intervalMs: CaptureEngine.liveIntervalMs)
+            s.snapshot.version += 1
+        }
     }
 
     // MARK: Recording
@@ -134,20 +252,34 @@ public final class CaptureEngine: @unchecked Sendable {
     /// Ends the recording and returns it with the last partial bin written.
     @discardableResult
     public func stopRecording() -> Recording? {
-        state.withLock { s in
-            guard var recorder = s.recording?.recorder else { return nil }
-            recorder.finish()
+        finishRecording()?.recording
+    }
+
+    /// Detach under the lock and flush the final bin before freezing both results.
+    public func finishRecording() -> FinishedRecording? {
+        var trace = state.withLock { s -> Trace? in
+            guard let trace = s.recording else { return nil }
             s.recording = nil
             s.snapshot.recording = nil
             s.snapshot.version += 1
-            return recorder.recording
+            return trace
         }
+        return trace?.finish()
     }
 
-    /// Read access to the active recording and its pyramids. Keep `body` short:
-    /// it blocks the event consumer.
+    /// Use only for the current draw so appending the next point can reuse the buffers.
+    public func recordingPoints() -> Recording? {
+        state.withLock { $0.recording?.recorder.recording }
+    }
+
+    /// Reads a snapshot of the active recording. Each call builds its pyramids
+    /// outside the lock in O(n) time. Use `withLiveTrace` for repeated drawing.
     public func withRecording<T>(_ body: (Recording, [Channel: MinMaxPyramid]) -> T) -> T? {
-        state.withLockUnchecked { s in s.recording.map { body($0.recorder.recording, $0.pyramids) } }
+        guard let recording = recordingPoints() else { return nil }
+        let pyramids = Dictionary(uniqueKeysWithValues: Self.plottedChannels.map {
+            ($0, MinMaxPyramid(recording.values($0)))
+        })
+        return body(recording, pyramids)
     }
 
     // MARK: Protocol capture
@@ -204,8 +336,8 @@ public final class CaptureEngine: @unchecked Sendable {
             s.recording?.add(r, at: ns)
             updateRecordingStatus(&s)
         case .protocolMessage(let bytes, let ns):
-            guard s.protocolLog != nil else { return }
-            let ms = Int64((ns >= s.protocolStartNs ? ns - s.protocolStartNs : 0) / 1_000_000)
+            guard s.protocolLog != nil, ns >= s.protocolStartNs else { return }
+            let ms = Int64((ns - s.protocolStartNs) / 1_000_000)
             let latest = s.snapshot.latest
             s.protocolLog!.messages.append(ProtocolMessage(bytes: bytes, time: TimeText.elapsed(milliseconds: ms),
                                                            voltage: latest?.voltage ?? 0, current: latest?.current ?? 0))
@@ -220,6 +352,8 @@ public final class CaptureEngine: @unchecked Sendable {
             break
         case .stalled:
             s.snapshot.stalled = true
+            s.snapshot.framesPerSecond = 0
+            s.framesThisSecond = 0
             s.recording?.recorder.resetAutoStopTimer()
         case .ended(let end):
             s.snapshot.ended = end
@@ -227,6 +361,7 @@ public final class CaptureEngine: @unchecked Sendable {
     }
 
     private static func updateLiveTrace(_ reading: Reading, at ns: UInt64, _ s: inout State) {
+        guard ns >= s.liveResetNs else { return }
         let power = reading.power
         if power.isFinite {
             s.liveVoltageSum += Double(reading.voltage)
@@ -237,20 +372,18 @@ public final class CaptureEngine: @unchecked Sendable {
             s.snapshot.averages = ElectricalValues(voltage: Float(s.liveVoltageSum / count),
                                                    current: Float(s.liveCurrentSum / count),
                                                    power: Float(s.livePowerSum / count))
-            let previous = s.snapshot.maximums
-            s.snapshot.maximums = ElectricalValues(voltage: max(previous?.voltage ?? reading.voltage, reading.voltage),
-                                                   current: max(previous?.current ?? reading.current, reading.current),
-                                                   power: max(previous?.power ?? power, power))
         }
 
         if s.liveTrace == nil {
             // Start at 10 samples/s and keep the full connection in bounded memory.
-            let recorder = Recorder(intervalMs: 100, byteLimit: 8 << 20)
+            let recorder = Recorder(intervalMs: liveIntervalMs, byteLimit: 8 << 20)
             s.liveTrace = Trace(recorder: recorder, startNs: ns)
         }
         let appended = s.liveTrace!.add(reading, at: ns)
+        s.snapshot.connectionStats = s.liveTrace!.stats
         if appended || s.snapshot.liveTrace == nil {
             let trace = s.liveTrace!.recorder.recording
+            if appended { appendToPyramids(trace, to: &s.livePyramids) }
             s.snapshot.liveTrace = LiveTraceStatus(pointCount: trace.count, lastPointMs: trace.time.last ?? 0,
                                                    startDate: trace.startDate)
         }
@@ -271,7 +404,11 @@ public final class CaptureEngine: @unchecked Sendable {
     }
 
     static func countFrame(_ ns: UInt64, _ s: inout State) {
-        if s.secondStartNs == 0 { s.secondStartNs = ns }
+        // A frame time before the window start would underflow the subtraction below.
+        if s.framesThisSecond == 0 || ns < s.secondStartNs {
+            s.secondStartNs = ns
+            s.framesThisSecond = 0
+        }
         if ns - s.secondStartNs >= 1_000_000_000 {
             s.snapshot.framesPerSecond = s.framesThisSecond
             s.framesThisSecond = 0
@@ -308,13 +445,14 @@ public final class CaptureEngine: @unchecked Sendable {
     }
 
     static func updateRecordingStatus(_ s: inout State) {
-        guard let recorder = s.recording?.recorder else { return }
+        guard let trace = s.recording else { return }
+        let recorder = trace.recorder
         let rec = recorder.recording
         let status = RecordingStatus(pointCount: rec.count, lastPointMs: rec.time.last ?? 0,
                                      wallClockStart: rec.timeStyle == .wallClock ? rec.startDate : nil,
                                      elapsedMs: rec.elapsedMs, framesRead: rec.framesRead,
                                      intervalMs: rec.intervalMs, charge: Float(recorder.charge), energy: Float(recorder.energy),
-                                     autoStopped: recorder.stopped)
+                                     autoStopped: recorder.stopped, stats: trace.stats)
         if s.snapshot.recording?.pointCount != status.pointCount { s.snapshot.version += 1 }
         s.snapshot.recording = status
     }
