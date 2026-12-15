@@ -2,6 +2,35 @@
 
 Notable changes to RyMac. The release workflow publishes the section of the tagged version as its release notes.
 
+## 1.0.6
+
+### Added
+
+- Switch between the connection chart and the current or last recording. Each keeps its own statistics. Reset the connection chart without interrupting a recording or protocol capture.
+- Click **MAX** to locate the highest chart point. Use the waveform button to find instantaneous peaks and see the voltage, current, and power measured in the same frame.
+
+### Changed
+
+- **AVG** now weights each reading by the time since the previous frame. As with charge and energy, each gap counts for at most 2 seconds. **NOW** always shows the latest reading.
+
+### Removed
+
+- The Finder Quick Look extension. Open `.rdb`, `.rpd`, and `.rud` files in RyMac to view recordings and protocol captures.
+
+### Fixed
+
+- Fixed crashes when importing out-of-range intervals, temperatures, or times and when drawing extreme time labels. In `.rdb` files, invalid intervals default to 200 ms and unreadable times fall back to the point index times the interval. Negative temperatures become zero and values of 65535 or higher count as missing. A `.bin` filename that specifies an interval longer than one day defaults to 1 second.
+- The frame rate resets after a stall. PD and UFCS captures exclude messages queued before capture started.
+
+### 中文
+
+- 可在「本次连接」和当前或上次录制之间切换，各自保留曲线和统计。重置连接曲线不会中断录制或协议抓包。
+- 点 **MAX** 定位曲线最高点。点波形按钮查看并定位瞬时峰值，同时查看该帧的电压、电流和功率。
+- **AVG** 改为按相邻测量帧的时间间隔加权。与电量和能量的计算一致，每次中断最多计入 2 秒。**NOW** 始终显示最新读数。
+- 移除访达快速查看扩展。请在 RyMac 中打开 `.rdb`、`.rpd` 和 `.rud` 文件，查看测量记录和协议报文。
+- 修复导入异常采样间隔、温度或时间，以及绘制极端时间刻度时的闪退。`.rdb` 中无效的采样间隔按 200 毫秒处理，无法读取的时间按采样点序号乘以间隔计算。负温度按零处理，65535 及以上视为缺失。`.bin` 文件名中超过 1 天的间隔按 1 秒处理。
+- 数据流中断后重新计算帧率。PD 和 UFCS 抓包会排除开始前已排队的报文。
+
 ## 1.0.5
 
 ### Removed
