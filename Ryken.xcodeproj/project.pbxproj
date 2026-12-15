@@ -15,41 +15,10 @@
 		A10000000000000000000106 /* RykenCapture in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000206 /* RykenCapture */; };
 		A10000000000000000000107 /* RykenChart in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000207 /* RykenChart */; };
 		A10000000000000000000108 /* RykenFirmware in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000208 /* RykenFirmware */; };
-		B10000000000000000000101 /* RykenData in Frameworks */ = {isa = PBXBuildFile; productRef = B10000000000000000000201 /* RykenData */; };
-		B10000000000000000000102 /* RykenFiles in Frameworks */ = {isa = PBXBuildFile; productRef = B10000000000000000000202 /* RykenFiles */; };
-		B10000000000000000000103 /* RykenChart in Frameworks */ = {isa = PBXBuildFile; productRef = B10000000000000000000203 /* RykenChart */; };
-		B10000000000000000000104 /* RykenProtocol in Frameworks */ = {isa = PBXBuildFile; productRef = B10000000000000000000204 /* RykenProtocol */; };
-		B10000000000000000000105 /* RykenAnalyzer in Frameworks */ = {isa = PBXBuildFile; productRef = B10000000000000000000205 /* RykenAnalyzer */; };
-		B10000000000000000000106 /* RykenQuickLook.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = B10000000000000000000301 /* RykenQuickLook.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
-
-/* Begin PBXContainerItemProxy section */
-		B10000000000000000000901 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = A10000000000000000000001 /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = B10000000000000000000701;
-			remoteInfo = RykenQuickLook;
-		};
-/* End PBXContainerItemProxy section */
-
-/* Begin PBXCopyFilesBuildPhase section */
-		B10000000000000000000801 /* Embed Foundation Extensions */ = {
-			isa = PBXCopyFilesBuildPhase;
-			buildActionMask = 2147483647;
-			dstPath = "";
-			dstSubfolderSpec = 13;
-			files = (
-				B10000000000000000000106 /* RykenQuickLook.appex in Embed Foundation Extensions */,
-			);
-			name = "Embed Foundation Extensions";
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		A10000000000000000000301 /* RyMac.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = RyMac.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		B10000000000000000000301 /* RykenQuickLook.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = RykenQuickLook.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -60,18 +29,10 @@
 			);
 			target = A10000000000000000000701 /* Ryken */;
 		};
-		B10000000000000000000402 /* Exceptions for "RykenQuickLook" folder in "RykenQuickLook" target */ = {
-			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
-			membershipExceptions = (
-				Info.plist,
-			);
-			target = B10000000000000000000701 /* RykenQuickLook */;
-		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		A10000000000000000000401 /* Ryken */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (A10000000000000000000402 /* Exceptions for "Ryken" folder in "Ryken" target */, ); path = Ryken; sourceTree = "<group>"; };
-		B10000000000000000000401 /* RykenQuickLook */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (B10000000000000000000402 /* Exceptions for "RykenQuickLook" folder in "RykenQuickLook" target */, ); path = RykenQuickLook; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -90,18 +51,6 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		B10000000000000000000501 /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				B10000000000000000000101 /* RykenData in Frameworks */,
-				B10000000000000000000102 /* RykenFiles in Frameworks */,
-				B10000000000000000000103 /* RykenChart in Frameworks */,
-				B10000000000000000000104 /* RykenProtocol in Frameworks */,
-				B10000000000000000000105 /* RykenAnalyzer in Frameworks */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -109,7 +58,6 @@
 			isa = PBXGroup;
 			children = (
 				A10000000000000000000401 /* Ryken */,
-				B10000000000000000000401 /* RykenQuickLook */,
 				A10000000000000000000602 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -118,7 +66,6 @@
 			isa = PBXGroup;
 			children = (
 				A10000000000000000000301 /* Ryken.app */,
-				B10000000000000000000301 /* RykenQuickLook.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -133,12 +80,10 @@
 				A10000000000000000000801 /* Sources */,
 				A10000000000000000000501 /* Frameworks */,
 				A10000000000000000000802 /* Resources */,
-				B10000000000000000000801 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
-				B10000000000000000000902 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				A10000000000000000000401 /* Ryken */,
@@ -157,33 +102,6 @@
 			productName = Ryken;
 			productReference = A10000000000000000000301 /* Ryken.app */;
 			productType = "com.apple.product-type.application";
-		};
-		B10000000000000000000701 /* RykenQuickLook */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = B10000000000000000000903 /* Build configuration list for PBXNativeTarget "RykenQuickLook" */;
-			buildPhases = (
-				B10000000000000000000601 /* Sources */,
-				B10000000000000000000501 /* Frameworks */,
-				B10000000000000000000602 /* Resources */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-			);
-			fileSystemSynchronizedGroups = (
-				B10000000000000000000401 /* RykenQuickLook */,
-			);
-			name = RykenQuickLook;
-			packageProductDependencies = (
-				B10000000000000000000201 /* RykenData */,
-				B10000000000000000000202 /* RykenFiles */,
-				B10000000000000000000203 /* RykenChart */,
-				B10000000000000000000204 /* RykenProtocol */,
-				B10000000000000000000205 /* RykenAnalyzer */,
-			);
-			productName = RykenQuickLook;
-			productReference = B10000000000000000000301 /* RykenQuickLook.appex */;
-			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -214,20 +132,12 @@
 			projectRoot = "";
 			targets = (
 				A10000000000000000000701 /* Ryken */,
-				B10000000000000000000701 /* RykenQuickLook */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		A10000000000000000000802 /* Resources */ = {
-			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		B10000000000000000000602 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -244,22 +154,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		B10000000000000000000601 /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 /* End PBXSourcesBuildPhase section */
-
-/* Begin PBXTargetDependency section */
-		B10000000000000000000902 /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = B10000000000000000000701 /* RykenQuickLook */;
-			targetProxy = B10000000000000000000901 /* PBXContainerItemProxy */;
-		};
-/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		A10000000000000000000911 /* Debug */ = {
@@ -344,52 +239,6 @@
 			};
 			name = Release;
 		};
-		B10000000000000000000921 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CODE_SIGN_ENTITLEMENTS = RykenQuickLook/RykenQuickLook.entitlements;
-				CODE_SIGN_IDENTITY = "-";
-				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 1;
-				ENABLE_HARDENED_RUNTIME = NO;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = RykenQuickLook/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "RyMac Quick Look";
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/../Frameworks",
-					"@executable_path/../../../../Frameworks",
-				);
-				MARKETING_VERSION = 1.0.5;
-				PRODUCT_BUNDLE_IDENTIFIER = local.ryken.native.quicklook;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SKIP_INSTALL = YES;
-			};
-			name = Debug;
-		};
-		B10000000000000000000922 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CODE_SIGN_ENTITLEMENTS = RykenQuickLook/RykenQuickLook.entitlements;
-				CODE_SIGN_IDENTITY = "-";
-				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 1;
-				ENABLE_HARDENED_RUNTIME = NO;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = RykenQuickLook/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "RyMac Quick Look";
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/../Frameworks",
-					"@executable_path/../../../../Frameworks",
-				);
-				MARKETING_VERSION = 1.0.5;
-				PRODUCT_BUNDLE_IDENTIFIER = local.ryken.native.quicklook;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SKIP_INSTALL = YES;
-			};
-			name = Release;
-		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -407,15 +256,6 @@
 			buildConfigurations = (
 				A10000000000000000000921 /* Debug */,
 				A10000000000000000000922 /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
-		B10000000000000000000903 /* Build configuration list for PBXNativeTarget "RykenQuickLook" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				B10000000000000000000921 /* Debug */,
-				B10000000000000000000922 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
@@ -438,11 +278,6 @@
 		A10000000000000000000206 /* RykenCapture */ = {isa = XCSwiftPackageProductDependency; productName = RykenCapture; };
 		A10000000000000000000207 /* RykenChart */ = {isa = XCSwiftPackageProductDependency; productName = RykenChart; };
 		A10000000000000000000208 /* RykenFirmware */ = {isa = XCSwiftPackageProductDependency; productName = RykenFirmware; };
-		B10000000000000000000201 /* RykenData */ = {isa = XCSwiftPackageProductDependency; productName = RykenData; };
-		B10000000000000000000202 /* RykenFiles */ = {isa = XCSwiftPackageProductDependency; productName = RykenFiles; };
-		B10000000000000000000203 /* RykenChart */ = {isa = XCSwiftPackageProductDependency; productName = RykenChart; };
-		B10000000000000000000204 /* RykenProtocol */ = {isa = XCSwiftPackageProductDependency; productName = RykenProtocol; };
-		B10000000000000000000205 /* RykenAnalyzer */ = {isa = XCSwiftPackageProductDependency; productName = RykenAnalyzer; };
 /* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = A10000000000000000000001 /* Project object */;

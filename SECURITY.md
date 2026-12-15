@@ -33,7 +33,7 @@ Security fixes are made for the latest release and the `main` branch only.
 
 | Area | Exposure | Current behavior |
 | --- | --- | --- |
-| File parsing | `.rdb`, `.rpd`, `.rud` (JSON XORed with `0x55`), raw `.bin` recordings, and CSV export | Files can come from anyone. The Quick Look extension parses `.rdb`, `.rpd` and `.rud` files as soon as Finder previews them. The extension runs in the App Sandbox; the main app does not. |
+| File parsing | `.rdb`, `.rpd`, `.rud` (JSON XORed with `0x55`), raw `.bin` recordings, and CSV export | Files can come from anyone. RyMac parses these files outside the App Sandbox. |
 | Protocol decoding | PD and UFCS message bytes captured from a charger | A malformed or unknown message decodes to no result and is shown as "Cannot decode". |
 | USB HID | Frames from the tester | The app opens only devices with the RK-X3 vendor and product IDs (`2E3C:AF03`) and checks each frame's command byte and length before it decodes the frame. |
 | Firmware update | Writes `RKX3.bin` to a mounted volume | The updater picks any volume in `/Volumes` whose name contains `RKX3IAP` and deletes the `.bin` files in that volume's root before it writes. It does not check the volume's identity beyond its name. It runs only after the user selects a file, accepts the risk warning, and clicks **Start Update**. |
@@ -45,10 +45,9 @@ The main app is not sandboxed by design: it needs the shared device lock and wri
 
 ## In scope
 
-- Memory-safety or crash bugs that a crafted file, capture, or HID frame can trigger, especially through Quick Look
+- Memory-safety or crash bugs that a crafted file, capture, or HID frame can trigger
 - Writes or deletions outside the firmware volume, or writes without the user's confirmation
 - Ways to make the app flash firmware the user did not select
-- Escapes from the Quick Look extension's sandbox
 - Release artifacts whose contents differ from the tagged source, or checksum problems
 
 ## Usually out of scope

@@ -21,7 +21,7 @@
 - 无第三方依赖。HID 用 IOKit，绘图用 SwiftUI `Canvas`，必要时换 Metal。
 - 工程结构：
   - `RykenKit/`：本地 Swift Package，放全部非 UI 逻辑，`swift test` 可在命令行跑。P0 和设备探针只需要它。
-  - `Ryken.xcodeproj`：手写的最小 Xcode 工程（objectVersion 77，同步文件夹 `Ryken/`、`RykenQuickLook/`，本地包 `RykenKit`），第一次就构建成功，没有用到 SwiftPM 退路。
+  - `Ryken.xcodeproj`：手写的最小 Xcode 工程（objectVersion 77，同步文件夹 `Ryken/`，本地包 `RykenKit`），第一次就构建成功，没有用到 SwiftPM 退路。
   - `package.sh`：Release 构建（universal）、验签、DMG，输出到 `build/`。
   - 金样本：`RykenKit/Tests/Fixtures/tauri-export-1012.rdb`（Tauri 版 22:20 实机导出，1012 点）。
 
@@ -43,7 +43,6 @@ RyMac.app (SwiftUI)
 ├── 文件窗口（DocumentGroup） 打开 .rdb/.rpd/.rud/.bin，离线分析（只读）
 ├── 固件更新窗口              U 盘模式升级，需勾选风险确认
 └── Settings                  插入时自动连接、读数样式、界面语言
-RykenQuickLook.appex          .rdb/.rpd/.rud 空格预览（沙盒）
 ```
 
 ### 3.1 RykenProtocol
@@ -59,8 +58,8 @@ RykenQuickLook.appex          .rdb/.rpd/.rud 空格预览（沙盒）
 - 先写命令行探针验证传输（握手、读一帧 0x20、`defer` 发 `AA 05 01`），通过后再写其余模块。
 - 每台设备一个 `DeviceSession`（actor）：打开、取 `flock` 锁（`ryken_device_lock_<USB 序列号>.lock`，与原程序同名）、握手、ready、每秒心跳、采样开关、协议监听、关闭时发 `AA 05 01`。
 - 输入报告在专用线程的 run loop 上回调，解析后推入会话的采样流，不经过主线程。
-- `DeviceManager`（App 内）按 `TesterMonitor` 的插拔快照维护多台设备；每台的 `CaptureEngine` 在后台消费事件，UI 每 40 ms 取一次快照，图表在锁内只读可见区的 LOD 桶。
-- 上位机在连接时启动设备采样，并从第一帧维护独立的实时曲线和电压、电流、功率的平均值。录制只截取开始到停止之间的帧，使用用户选择的采样间隔。
+- `DeviceManager`（App 内）按 `TesterMonitor` 的插拔快照维护多台设备；每台的 `CaptureEngine` 在后台消费事件，UI 每 40 ms 取一次快照，连接曲线在锁内只读可见区的 LOD 桶。
+- 上位机在连接时启动设备采样，并从第一帧维护独立的实时曲线和电压、电流、功率的平均值。录制只截取开始到停止之间的帧，使用用户选择的采样间隔。两条曲线各自维护采样点最大值、按积分时间加权的平均值和各通道首次达到瞬时峰值的原始帧。停止录制时，在锁外写入最后一个采样点，再一并保留录制数据和统计。
 
 ### 3.3 RykenData
 
@@ -72,7 +71,7 @@ RykenQuickLook.appex          .rdb/.rpd/.rud 空格预览（沙盒）
   - 原生版决定：按固定时间格分箱。第 k 个记录点覆盖 `[t0 + k·间隔, t0 + (k+1)·间隔)`，取箱内所有帧的平均值（电压、电流、功率、D±、CC），温度与手机电量取箱内最后一帧；没有帧的箱不产生点。这样 100 SPS 平均正好 100 点/s，且每点不丢数据。
   - 容量 Ah、能量 Wh 用全部 125 帧/s 积分，不受记录间隔影响（Tauri 版用入库点积分）。
 - 缓冲：超过缓存深度时降采样保留全时间跨度（改进点，原版丢弃最旧一半）。
-- LOD：为每通道维护 min/max 金字塔（每级 2 倍合并），绘图按像素宽度取一层，百万点也只画约 2×宽度个点。
+- LOD：实时曲线按通道增量维护 min/max 金字塔（每级 2 倍合并），绘图按像素宽度选层。录制时只存记录点。录制图表通过 `recordingPoints()` 取得短期快照，在锁外用 `RecordingIndex` 增量索引可见通道。合并采样点后重建索引并重新计算曲线最大值。每次调用 `withRecording` 时，采集引擎在锁内取得记录快照，再在锁外为快照构建索引。
 - 触发停止：阈值与持续时间判断在后端（`set_auto_stop_params`，`ryken-mac/src-tauri/src/reader.rs`），从那里移植；前端 `DataView` 只提供设置界面。
 
 ### 3.4 RykenFiles
@@ -106,7 +105,7 @@ RykenQuickLook.appex          .rdb/.rpd/.rud 空格预览（沙盒）
 |---|---|
 | 图表性能 | Canvas + LOD；目标：100 SPS 连续 1 小时（36 万点 × 9 通道）滚动与缩放保持 60 fps |
 | 图表交互 | 触控板缩放/平移、框选区间统计（均值/最大/最小/积分）、A/B 游标差值、通道显隐与独立 Y 轴 |
-| Mac 原生 | 标准菜单与快捷键；`.rdb/.rpd/.rud` 注册 UTType，双击打开；Quick Look 预览；深色/浅色模式；状态恢复 |
+| Mac 原生 | 标准菜单与快捷键；`.rdb/.rpd/.rud` 注册 UTType，双击打开；深色/浅色模式；状态恢复 |
 | 多设备 | 每台设备独立窗口、独立锁、独立记录 |
 
 中文为默认界面，英文用 String Catalog，文案取自原前端 i18n（`work/js/app.pretty.js` 115732–117862）。
@@ -119,7 +118,7 @@ RykenQuickLook.appex          .rdb/.rpd/.rud 空格预览（沙盒）
 | P0b | RykenKit：Files、Data、Analyzer | `swift test` 全过；Files 能读金样本；Analyzer 与 JS 差分一致 |
 | P1 | Device + 设备窗口实时读数 + 菜单栏 | 实机：握手、读数与 Tauri 版一致；两实例/多窗口锁正确；退出发 `AA 05 01` |
 | P2 | 图表引擎与交互 | 合成 36 万点数据下帧时间测量达标 |
-| P3 | 文档窗口、导入导出、CSV、Quick Look | 与 Tauri 版互相导入；Finder 双击与空格预览可用 |
+| P3 | 文档窗口、导入导出、CSV | 与 Tauri 版互相导入；可在访达双击打开 |
 | P4 | PD/UFCS 协议页 | 差分测试通过；有 PD 充电头时实机抓帧 |
 | P5 | 固件更新 | 卷检测与状态流转单元测试；真实刷写需用户同意 |
 | P6 | 打包 | ad-hoc 签名 App 与 DMG；公证需 Developer ID，另议 |

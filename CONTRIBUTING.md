@@ -12,14 +12,14 @@ AI agents: read [AGENTS.md](AGENTS.md) first. It also holds the hardware safety 
 
 ```sh
 make check      # localization check, workflow lint, package tests
-make build      # Debug build of the app and the Quick Look extension
+make build      # Debug build of the app
 make package    # universal Release app and DMG in build/
 ```
 
 | Change | Checks to run |
 | --- | --- |
 | `RykenKit/` | `make test` |
-| UI in `Ryken/` or `RykenQuickLook/` | `make build`, then check the screens you changed in both English and Chinese |
+| UI in `Ryken/` | `make build`, then check the screens you changed in both English and Chinese |
 | Device session, capture, firmware | `make test`, then a run on a tester, following the safety rules in AGENTS.md |
 | Strings | `make localization` |
 | `.github/` | `make lint-actions` |
@@ -29,6 +29,8 @@ To start the app in one language without changing the system language:
 ```sh
 open -n "build/RyMac.app" --args -AppleLanguages '(en)'
 ```
+
+Xcode registers local app builds with Launch Services. `make package` unregisters its build copies and removes the intermediate bundles.
 
 ## Code style
 

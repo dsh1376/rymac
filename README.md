@@ -26,7 +26,7 @@
 - **Recording and charts**: 1 to 100 samples per second, pan and zoom, interval statistics, RK-X3 chart presets, auto-stop on low current or power, and a battery capacity estimate from the measured energy
 - **Protocol capture**: decode USB Power Delivery (PD) and UFCS messages, filter them, and inspect every field. A side panel lists the charger's power levels (PDOs), the protocols they show (PD 3.0, PPS, AVS, EPR), and the current request with its requested watts
 - **Files**: open and save `.rdb`, `.rpd`, and `.rud` files that work with the original Windows program, import raw `.bin` recordings, and export CSV
-- **Mac-native**: a window for each connected tester, and Quick Look previews in Finder
+- **Mac-native**: a window for each connected tester
 - **Two readout styles**: Standard and Meter with large colored tiles. Both show a compact MAX, AVG, and NOW summary
 - **Tester tools**: device identity and USB link health, download of the tester's offline records over USB, and Simulated eMarker profile backup and editing (RK-X3 firmware V2.01)
 - **Tester appearance**: edit the tester's 8 screen colors, boot image, and protocol page background on its RKX3 resource disk, with a backup of each original
@@ -72,14 +72,14 @@ Choose **Standard** or **Meter** in Settings or from the readout's context menu.
 
 | Task | How |
 | --- | --- |
-| Explore the chart | The default view shows the entire trace for the current connection. Drag to pan. Scroll or pinch to zoom. Hover for values. Shift-drag for interval statistics. Double-click to return to the entire trace. |
+| Explore the chart | Recording starts a separate trace. Switch between it and the connection to compare statistics. Click a MAX reading to locate the highest chart point. Use the waveform button to locate instantaneous peaks. Drag to pan. Scroll or pinch to zoom. Hover for values. Shift-drag for interval statistics. Double-click to return to the entire trace. |
+| Reset the connection chart | In **Connection**, click the circular arrow and confirm. The next frame starts a new trace and statistics. Recordings are preserved. |
 | Follow live measurements | Use **Follow latest** to keep new data in view. |
 | Choose chart channels | Click a legend item to hide its channel. In the **Channel** menu, toggle channels or choose a combination under **Chart Presets**. |
 | Estimate battery capacity | Click the info button beside the energy value, in the live readings or a saved recording, and enter the battery voltage and conversion efficiency. |
 | Switch pages | **⌘1** opens Live, **⌘2** opens PD, and **⌘3** opens UFCS. |
 | Capture protocol messages | Open PD or UFCS and click **Start capture**. Stop to export a nonempty capture. Filter by message, note, or raw data. Select a row to inspect its fields. PD can hide GoodCRC messages. The capabilities panel on the right shows the charger's PDOs or UFCS modes and marks the requested one; hide it with the panel button. |
 | Open a saved file | Press **⌘O** and select `.rdb`, `.rpd`, `.rud`, or a raw tester recording `.bin`. Open exported CSV files in a spreadsheet or analysis tool. |
-| Preview in Finder | Select an `.rdb`, `.rpd`, or `.rud` and press **Space**. macOS must have registered the bundled Quick Look extension. |
 | Inspect the tester | Choose **Tester Tools…** in the device menu. **Info** shows the identity and link counts, **Offline Records** downloads the tester's own records, and **eMarker Profiles** backs up and edits the Simulated eMarker profiles. |
 | Change the tester's colors or boot image | Choose **Tester Appearance…**, then put the tester in USB-disk mode: hold Back while you plug in the data cable. Write the changes, eject the RKX3 disk, and restart the tester. |
 | Keep a session running without a window | Close the window: the session keeps running. Use **⌘Q** to quit the app and release the tester. |
@@ -88,7 +88,7 @@ A tester captures PD or UFCS, not both at once. The capture page lists the messa
 
 ## Languages
 
-The interface is available in English and Simplified Chinese, and follows the macOS language order by default. To choose a language for RyMac only, open RyMac Settings and set **Language**, then click **Relaunch Now**. The setting is the same as the one in System Settings > General > Language & Region > Applications. Finder Quick Look previews always follow macOS.
+The interface is available in English and Simplified Chinese, and follows the macOS language order by default. To choose a language for RyMac only, open RyMac Settings and set **Language**, then click **Relaunch Now**. The setting is the same as the one in System Settings > General > Language & Region > Applications.
 
 File contents do not change with the language: CSV headers, file names, and decoded protocol fields in exported files are the same in both languages.
 
@@ -107,7 +107,7 @@ Use Xcode 27.2, the version used to build and test this project. Run these comma
 # Run the package tests without a tester.
 swift test --package-path RykenKit
 
-# Build the app and its Quick Look extension for debugging.
+# Build the app for debugging.
 xcodebuild build -project Ryken.xcodeproj -scheme Ryken \
   -configuration Debug -destination 'platform=macOS'
 
@@ -118,7 +118,7 @@ xcodebuild build -project Ryken.xcodeproj -scheme Ryken \
 make check
 ```
 
-User-facing strings live in String Catalogs (`Localizable.xcstrings`) in `Ryken/`, `RykenQuickLook/`, and each `RykenKit/Sources/*/Resources/` folder. The source language is Simplified Chinese. When you add or change a string, build the app in Xcode, add the English translation in the catalog, then run `make localization`.
+User-facing strings live in String Catalogs (`Localizable.xcstrings`) in `Ryken/` and each `RykenKit/Sources/*/Resources/` folder. The source language is Simplified Chinese. When you add or change a string, build the app in Xcode, add the English translation in the catalog, then run `make localization`.
 
 <details>
 <summary><b>Repository layout</b></summary>
@@ -126,7 +126,6 @@ User-facing strings live in String Catalogs (`Localizable.xcstrings`) in `Ryken/
 | Path | Contents |
 | --- | --- |
 | `Ryken/` | SwiftUI app |
-| `RykenQuickLook/` | Finder Quick Look preview extension |
 | `RykenKit/` | Swift package: device session, recording, charts, file formats, PD and UFCS decoding, firmware update |
 | `RykenKit/Sources/rkprobe/` | Command-line probe for the tester |
 | `scripts/` | Repository checks, such as the String Catalog check |
@@ -142,7 +141,7 @@ GitHub Actions run these workflows. All actions are pinned to commit SHAs, and D
 
 | Workflow | Trigger | What it does |
 | --- | --- | --- |
-| [CI](.github/workflows/ci.yml) | Push to `main`, pull requests, manual | On the `xcode-27` runner: runs the RykenKit tests, builds the universal app and DMG, verifies the signature, architectures, Quick Look extension, and English resources, and uploads the DMG as a workflow artifact. Skips changes that touch only documentation or repository settings. |
+| [CI](.github/workflows/ci.yml) | Push to `main`, pull requests, manual | On the `xcode-27` runner: runs the RykenKit tests, builds the universal app and DMG, verifies the signature, architectures, and English resources, and uploads the DMG as a workflow artifact. Skips changes that touch only documentation or repository settings. |
 | [Lint](.github/workflows/lint.yml) | Push to `main`, pull requests, manual | Checks the String Catalogs with `scripts/check_localization.py` and the workflows with actionlint. |
 | [Secrets](.github/workflows/secrets.yml) | Push to `main`, pull requests, manual | Scans the full history with gitleaks. |
 | [Release](.github/workflows/release.yml) | Tag `v*` | Runs the checks, builds the DMG, checks that the tag matches the app version, and publishes a GitHub release with the DMG and `SHA256SUMS.txt`. The release notes are the version's section of `CHANGELOG.md`. In a public repository it also attests build provenance. |

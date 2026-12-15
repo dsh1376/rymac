@@ -9,7 +9,6 @@ RyMac is a SwiftUI macOS app for the RK-X3 USB power tester: live readings, reco
 | Path | Contents |
 | --- | --- |
 | `Ryken/` | App target: views, models, charts, protocol inspector, documents |
-| `RykenQuickLook/` | Finder preview extension (sandboxed) |
 | `RykenKit/Sources/RykenProtocol` | Frame and packet encoding, handshake |
 | `RykenKit/Sources/RykenDevice` | IOKit HID transport, device session, device lock, tester monitor |
 | `RykenKit/Sources/RykenCapture` | Capture engine that feeds recordings and protocol logs |
@@ -27,7 +26,7 @@ RyMac is a SwiftUI macOS app for the RK-X3 USB power tester: live readings, reco
 swift test --package-path RykenKit                  # package tests, no tester needed
 scripts/check_localization.py                       # String Catalog check
 xcodebuild build -project Ryken.xcodeproj -scheme Ryken \
-  -configuration Debug -destination 'platform=macOS' # app + Quick Look
+  -configuration Debug -destination 'platform=macOS' # app only
 ./package.sh                                        # universal Release app and DMG in build/
 make check                                          # tests, localization, and workflow lint
 ```
@@ -45,14 +44,13 @@ Use Xcode 27.2. Build into a scratch `-derivedDataPath` when another build may b
 ## Design invariants
 
 - **File formats stay compatible with the original Windows program**: `.rdb`, `.rpd` and `.rud` are JSON XORed with `0x55`; CSV headers and JSON field names are fixed. Do not rename them or localize them.
-- **No App Sandbox for the app.** The device lock in `NSTemporaryDirectory()` must be shared with other RYKEN builds, and the firmware updater writes to `/Volumes/RKX3IAP`. The Quick Look extension stays sandboxed.
-- **`package.sh` does not re-sign.** `codesign --deep` would drop the extension's sandbox entitlement.
+- **No App Sandbox for the app.** The device lock in `NSTemporaryDirectory()` must be shared with other RYKEN builds, and the firmware updater writes to `/Volumes/RKX3IAP`.
 - **Window minimum size**: `DeviceView.body` is a fixed `Color.clear.frame(minWidth:minHeight:)` with the page content in an overlay. That keeps live updates out of the window's minimum-size measurement; paired traces on an RK-X3 showed switch hitches drop from 15-18 of 18 switches to 7. Keep that structure.
 - **The page-switch slide stays** (240 ms ease-in-out, honors Reduce Motion).
 
 ## Localization
 
-- The source language is Simplified Chinese (`zh-Hans`); English (`en`) is the second language. Strings live in String Catalogs: `Ryken/`, `RykenQuickLook/`, and `RykenKit/Sources/<Target>/Resources/`.
+- The source language is Simplified Chinese (`zh-Hans`); English (`en`) is the second language. Strings live in String Catalogs: `Ryken/` and `RykenKit/Sources/<Target>/Resources/`.
 - A string literal passed to `Text`, `Label`, `Button` and similar views is localized automatically. A `String` variable is shown as is: wrap it with `String(localized:)`. In RykenKit, add `bundle: .module`.
 - Analyzer output (`RykenAnalyzer`) stays canonical Chinese, because the differential tests compare it with the original decoders. Translate it only for display through `UFCS.localized(_:)` and `UFCS.localizedSummary(for:)`. Its catalog keys are added by hand and must match the Han literals in the sources exactly.
 - Do not put keys without Chinese text in the analyzer catalog: `D-OVP` and `D+OVP` generate the same Swift symbol and break the build.
